@@ -1,7 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import Code from "../components/Code.astro";
-import { steps, lorem, pad2 } from "../data/site";
+import { steps, pad2 } from "../data/site";
 
 const checklist = `
 // a11y.checklist.js
@@ -14,20 +14,19 @@ export const checklist = [
   "Nothing moves if you asked it not to",
 ];
 
-// lorem ipsum dolor sit amet
 export const passes = 6;
 `;
 const stats = [
-  { n: "4.5:1", d: "Lorem ipsum dolor sit amet, the minimum for body text." },
-  { n: "0", d: "Consectetur adipiscing errors from automated checks." },
-  { n: "2", d: "Sed do eiusmod themes, light and dark." },
-  { n: "100", d: "Tempor incididunt lighthouse score, lorem ipsum." },
+  { n: "4.5:1", d: "The lowest contrast I allow for body text." },
+  { n: "0", d: "Errors from automated accessibility checks." },
+  { n: "2", d: "Themes, light and dark." },
+  { n: "100", d: "Lighthouse accessibility score." },
 ];
 ---
 <Base title="How I build">
   <section class="wrap intro settle">
     <h1>How I build</h1>
-    <p class="lead">{lorem.l1} {lorem.short}</p>
+    <p class="lead">AI speeds me up, and I make sure it's right. It handles the repetitive parts, so I can spend my time on the details.</p>
   </section>
 
   <section class="wrap process" aria-label="Process">
@@ -37,8 +36,7 @@ const stats = [
           <span class="num">{pad2(i + 1)}</span>
           <h2>{s.t}</h2>
           <div class="body">
-            <p>{lorem.l1} {lorem.l2}</p>
-            <p>{lorem.l3}</p>
+            <p>{s.body}</p>
           </div>
         </li>
       ))}
@@ -49,7 +47,7 @@ const stats = [
     <div class="wrap section split">
       <div class="stack">
         <h2 id="check-h" class="reveal">The checklist</h2>
-        <p class="blurb reveal after">{lorem.l1}</p>
+        <p class="blurb reveal after">What I look for before I call a component done.</p>
       </div>
       <Code class="checklist" code={checklist} label="The accessibility checklist, written as code" />
     </div>
@@ -58,7 +56,7 @@ const stats = [
   <section class="wrap section" aria-labelledby="site-h">
     <div class="split site-head">
       <h2 id="site-h" class="reveal">This site, by the numbers</h2>
-      <p class="blurb reveal after">{lorem.l2}</p>
+      <p class="blurb reveal after">I hold my own site to the same rules.</p>
     </div>
     <dl class="stats stagger">
       {stats.map((s) => (

@@ -1,0 +1,52 @@
+---
+/*
+ * Decoration for the component library row: one color becomes a sheet of swatches,
+ * and the swatches become components. Every dot's color is worked out from --hex.
+ */
+const cols = [0.4, 0.5, 0.6, 0.7, 0.8, 0.88];
+const hues = [0, 60, 120, 200, 280];
+const dots = hues.flatMap((h, y) => cols.map((l, x) => ({ x: 156 + x * 44, y: 137 + y * 44, l, h })));
+---
+<svg {...Astro.props} viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+  <g class="swatches">
+    {dots.map((d) => <circle cx={d.x} cy={d.y} r="11" style={`--l:${d.l};--h:${d.h}`} />)}
+  </g>
+  <circle class="pick" cx="88" cy="225" r="22" />
+
+  <g class="lines">
+    {/* card */}
+    <rect x="440" y="88" width="150" height="190" rx="10" />
+    <path d="M440 178h150M458 204h84M458 222h114M458 240h66" />
+    {/* button, outline button */}
+    <rect x="618" y="140" width="110" height="38" rx="6" />
+    {/* input */}
+    <path d="M618 210h44" />
+    <rect x="618" y="222" width="110" height="34" rx="6" />
+    <path d="M630 232v14" />
+    {/* tabs */}
+    <path d="M440 330h288M510 312h34M582 312h34" />
+    <path d="M440 352h180" />
+  </g>
+  <g class="fills">
+    <rect x="618" y="88" width="110" height="38" rx="6" />
+    <rect x="696" y="341" width="32" height="18" rx="9" />
+    <path d="M440 330h50" />
+    <path d="M448 312h34" />
+  </g>
+  <path class="on-fill" d="M650 107h46" />
+  <circle class="knob" cx="719" cy="350" r="6" />
+</svg>
+
+<style>
+  svg { --hex: var(--num); display: block; }
+  .swatches circle {
+    fill: var(--hex);
+    fill: oklch(from var(--hex) var(--l) c calc(h + var(--h)));
+  }
+  .pick { fill: var(--hex); }
+  .lines { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-linecap: round; }
+  .fills { fill: var(--hex); }
+  .fills path { fill: none; stroke: var(--hex); stroke-width: 2.5; stroke-linecap: round; }
+  .on-fill { stroke: var(--surface); stroke-width: 2.5; stroke-linecap: round; }
+  .knob { fill: var(--surface); }
+</style>

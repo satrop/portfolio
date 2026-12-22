@@ -22,21 +22,12 @@ export const nav = [
   { label: "Resume", href: to("/resume/") },
 ];
 
-/* Placeholder copy until the content pass. */
-export const lorem = {
-  l1: "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
-  l2: "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
-  l3: "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.",
-  short: "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
-};
-
 export type Project = {
   title: string;
   employer: string;
   blurb: string;
   url?: string;
-  image?: ImageMetadata;
-  /** Describes the image, or the one still to come. */
+  image?: ImageMetadata; /* without one, the row shows the component library drawing */
   alt?: string;
   layout?: "split" | "full";
 };
@@ -88,7 +79,6 @@ export const featured: Project[] = [
     title: "A component library",
     employer: "Astriata, 2025 to now",
     blurb: "33 Astro components, built from scratch, and the design tokens behind them. Give it one hex color and it works out the utility classes, the swatches and the contrast checks. It's documented so a junior developer can jump straight in.",
-    alt: "component library docs",
   },
 ];
 
@@ -99,11 +89,28 @@ export const services = [
   { t: "Working with designers", d: "Art-school trained, so I speak design and care about the details." },
 ];
 
+/* d is the short version on the home page, body the full one on How I build. */
 export const steps = [
-  { t: "Sketch it", d: "Start on paper. Agree the shape before any code." },
-  { t: "Build it with AI", d: "AI helps me move faster through the routine parts." },
-  { t: "Check it by hand", d: "Keyboard, screen reader and contrast, every time." },
-  { t: "Document it", d: "Write it down so the next person can pick it up." },
+  {
+    t: "Start with the designer",
+    d: "Let them talk me through how it should look, move and behave.",
+    body: "I sit down with the designer and let them talk. How should the site behave? How should it move? I ask to see examples of the animations they have in mind, and I get them to point out the tiny details I'd otherwise miss.",
+  },
+  {
+    t: "Get the basics rock solid",
+    d: "AI pulls in the variables. I cross-check, and the designer does a QA.",
+    body: "AI pulls the variables out of Figma and into a boilerplate I built to go with my component library. Then I cross-check it all, in case anything was missed or misread. I build one page that shows the colors, fonts and icons, and the designer gives it a quick QA before we go any further.",
+  },
+  {
+    t: "Re-skin, then build what's new",
+    d: "Reuse what works, and build only what's missing.",
+    body: "The designers and I start from the same set of components, which we spent over a year getting ready. They skin the wireframes, and a system I built applies the new look to the code. If something needs more than a new skin, it lets me know and I build a new component.",
+  },
+  {
+    t: "Check it by hand",
+    d: "Keyboard and screen reader, on every component.",
+    body: "An automated check finds and fixes the simple accessibility issues. Then I tab through to make sure the order makes sense, and listen to each component with a screen reader to make sure everything that should be read aloud is.",
+  },
 ];
 
 export const pad2 = (n: number) => String(n).padStart(2, "0");

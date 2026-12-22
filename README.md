@@ -13,7 +13,7 @@ Steve Portas's portfolio and CV, in the "Dusk on the Levels" design. Astro, plai
 - Tokens (light and dark, fluid sizes): `src/styles/tokens.css`
 - Shared styles, page and icon motion: `src/styles/global.css`
 - Scroll motion: `src/styles/motion.css`. Add `reveal` to a block that moves as a whole, `parts` to a row that builds up piece by piece, `rule` to a block whose top line draws in, `stagger` to a parent whose items sit side by side, `after` to come in a beat later
-- Site copy and projects: `src/data/site.ts` (lorem ipsum marks copy still to write)
+- Site copy and projects: `src/data/site.ts`
 - Resume content: `src/data/resume.ts` (the `/resume/` page and the PDF both read it)
 
 ## JavaScript, and why

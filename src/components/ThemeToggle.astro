@@ -1,0 +1,157 @@
+---
+/*
+ * One big dot and four small ones. Light: the small dots hide behind the big
+ * one. Dark: they sit around it. Hover sends them round once (CSS); a click
+ * spirals them in or out (the script below).
+ */
+const angles = [45, 135, 225, 315];
+---
+<button type="button" class="icon-btn theme-toggle" data-theme-toggle aria-label="Switch theme">
+  <svg aria-hidden="true" focusable="false" width="22" height="22" viewBox="0 0 22 22" fill="currentColor">
+    <circle class="core" cx="11" cy="11" r="5.5" />
+    {angles.map((a, i) => <circle class="orbit-dot" cx="11" cy="11" r="1.6" style={`--a0:${a}deg;--i:${i * 2}`} />)}
+  </svg>
+</button>
+
+<script>
+  /*
+   * Dark to light: the dots spiral in, and as they land light bursts out of the icon.
+   * Light to dark: the light drains into the icon until it is the big dot, then
+   * the small dots spiral back out. The page-wide circle is a view transition;
+   * browsers without it switch at the same moment, minus the circle.
+   */
+  const REST = 9.9; // how far out the small dots sit in dark mode (matches --d below)
+  const CORE = 3.5; // the big dot's radius in dark mode
+  const SPIRAL = 600;
+  const LAND = 500; // when the dots reach the big dot
+  const SWEEP = 800;
+
+  const root = document.documentElement;
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  const steps = Array.from({ length: 31 }, (_, n) => n / 30);
+  const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
+  const flip = () => document.dispatchEvent(new Event("theme:flip"));
+  let busy = false;
+  let pointer = { x: -1, y: -1 };
+  document.addEventListener("pointermove", (e) => (pointer = { x: e.clientX, y: e.clientY }));
+
+  const spiral = (dots: SVGCircleElement[], goingLight: boolean, delay = 0) =>
+    dots.forEach((dot, i) => {
+      const css = getComputedStyle(dot);
+      const read = (name: string) => parseFloat(css.getPropertyValue(name)) || 0;
+      // Dots further back also gain on the leader, so they bunch up into a chase.
+      const gain = (dots.length - 1 - i) * 75;
+      const turned = (t: number) => 810 * t ** 2.2 + gain * t ** 1.2;
+      const start = goingLight ? read("--a") : read("--a0");
+      const inward = steps.map((t) => ({
+        transform: `rotate(${start + turned(t)}deg) translateX(${REST * (1 - t ** 2.6)}px) scale(${1 - 0.3 * t})`,
+      }));
+      dot.animate(goingLight ? inward : inward.reverse(), {
+        duration: goingLight ? SPIRAL : 850,
+        delay,
+        fill: "backwards",
+      });
+    });
+
+  /* Flip the theme inside a circle centred on the icon. */
+  const sweep = async (icon: SVGSVGElement, goingLight: boolean, change: () => void) => {
+    const box = icon.getBoundingClientRect();
+    const x = box.x + box.width / 2;
+    const y = box.y + box.height / 2;
+    const reach = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    const circle = (r: number) => ({ clipPath: `circle(${r}px at ${x}px ${y}px)` });
+
+    const running: Animation[] = [];
+
+    root.dataset.themeShift = goingLight ? "light" : "dark";
+    icon.style.viewTransitionName = "theme-icon";
+    try {
+      const shift = document.startViewTransition(change);
+      await shift.ready;
+      const animate = (pseudo: string, frames: Keyframe[], easing = "linear") =>
+        running.push(
+          root.animate(frames, { duration: SWEEP, easing, fill: "both", pseudoElement: `::view-transition-${pseudo}` }),
+        );
+
+      if (goingLight) {
+        animate("new(root)", [circle(CORE), circle(reach)], "cubic-bezier(0.5, 0, 0.3, 1)");
+      } else {
+        animate("old(root)", [circle(reach), circle(CORE)], "cubic-bezier(0.6, 0, 0.4, 1)");
+        // The dark dot shrinks away as the light closes in, then the light becomes the new dot.
+        animate("old(theme-icon)", [{ scale: 1 }, { scale: 1, offset: 0.4 }, { scale: 0, offset: 0.88 }, { scale: 0 }]);
+        animate("new(theme-icon)", [{ opacity: 0 }, { opacity: 0, offset: 0.92 }, { opacity: 1 }]);
+      }
+      await shift.finished;
+    } catch {
+      // Skipped (e.g. the tab was hidden). The theme has still changed.
+    } finally {
+      running.forEach((a) => a.cancel()); // or they would hold over into the next change
+      delete root.dataset.themeShift;
+      icon.style.viewTransitionName = "";
+    }
+  };
+
+  document.querySelectorAll<HTMLButtonElement>("[data-theme-toggle]").forEach((button) => {
+    const icon = button.querySelector("svg")!;
+    const dots = [...button.querySelectorAll<SVGCircleElement>(".orbit-dot")];
+
+    // After a click the hover pose stays off until the pointer or focus leaves.
+    const release = () => {
+      if (!busy) delete button.dataset.clicked;
+    };
+    button.addEventListener("pointerleave", release);
+    button.addEventListener("blur", release);
+
+    button.addEventListener("click", async () => {
+      if (busy) return;
+      if (still.matches) return flip();
+      busy = true;
+      const goingLight = root.dataset.activeTheme === "dark";
+      const canSweep = "startViewTransition" in document;
+
+      if (goingLight) {
+        spiral(dots, true);
+        button.dataset.clicked = "";
+        await wait(LAND);
+      }
+      const change = () => {
+        flip();
+        button.dataset.clicked = "";
+        if (!goingLight) spiral(dots, false, canSweep ? SWEEP * 0.9 : 0);
+      };
+      if (canSweep) await sweep(icon, goingLight, change);
+      else change();
+
+      // :hover is lost during the sweep and slow to come back, so check where the pointer is.
+      busy = false;
+      const box = button.getBoundingClientRect();
+      const over = pointer.x >= box.left && pointer.x <= box.right && pointer.y >= box.top && pointer.y <= box.bottom;
+      if (!over && !button.matches(":focus-visible")) release();
+    });
+  });
+</script>
+
+<style>
+  .orbit-dot { --a: calc(var(--a0) + var(--turn, 0deg)); --d: 0px; --s: 0.7; }
+  .core { transform-origin: 11px 11px; }
+  :global(:root[data-active-theme="dark"]) .orbit-dot { --d: 9.9px; --s: 1; }
+  :global(:root[data-active-theme="dark"]) .core { transform: scale(0.636); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* Swells as the dots land. */
+    .core { transition: transform 0.4s cubic-bezier(0.34, 1.5, 0.64, 1); }
+
+    /* Come out quickly, then go round; on the way back, go round, then tuck in. */
+    .orbit-dot { transition: --a var(--t), --d 0.35s ease-in 0.45s, --s 0.35s ease-in 0.45s; }
+    .theme-toggle:is(:hover, :focus-visible) .orbit-dot { transition: --a var(--t), --d 0.35s ease-out, --s 0.35s ease-out; }
+
+    .theme-toggle[data-clicked] { --turn: 0deg; }
+    .theme-toggle[data-clicked][data-clicked] .orbit-dot { transition: none; }
+
+    /* Light has no small dots at rest, so hover brings them out for the lap. */
+    :global(:root:not([data-active-theme="dark"])) .theme-toggle:focus-visible:not([data-clicked]) .orbit-dot { --d: 8.4px; }
+    @media (hover: hover) {
+      :global(:root:not([data-active-theme="dark"])) .theme-toggle:hover:not([data-clicked]) .orbit-dot { --d: 8.4px; }
+    }
+  }
+</style>

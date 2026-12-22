@@ -1,0 +1,192 @@
+---
+import Base from "../layouts/Base.astro";
+import Code from "../components/Code.astro";
+import WorkRow from "../components/WorkRow.astro";
+import { contact, featured, services, steps, pad2 } from "../data/site";
+
+const config = `
+/**
+ * Hello, you found the source.
+ * Every line checked by hand.
+ */
+import { tokens } from "./design-system";
+import { a11y } from "./habits";
+
+// steve.config.js
+export default {
+  role: "Senior front-end developer",
+  experience: "20 years",
+  works: "Remote, East Coast hours",
+  stack: ["Astro", "React", "CSS", "tokens"],
+  openTo: "In-house, mission-driven teams",
+
+  contrast: "4.5:1 or it doesn't ship",
+  divsActingAsButtons: 0, // not once
+  tabOrder: "the one you'd expect",
+  artSchool: true, // it shows
+};
+
+export function build(page) {
+  sketch(page);
+  const draft = ai.speedUp(page);
+  return a11y.checkByHand(draft, {
+    keyboard: true,
+    screenReader: true,
+  });
+}
+`;
+const quote = "Accessibility isn't something I add at the end. It's the first thing I build in.";
+---
+<Base>
+  <section class="hero wrap">
+    <div class="hero-copy settle">
+      <h1>I build calm, accessible design systems for teams doing good work.</h1>
+      <p class="strap">Twenty years of front-end and an art-school eye. I like things quiet, clear and built to last.</p>
+      <div class="btn-row">
+        <a class="btn btn-primary" href={`mailto:${contact.email}`}>Say hello</a>
+        <a class="btn btn-secondary" href="/work/">See my work</a>
+      </div>
+    </div>
+    <Code class="hero-code" code={config} label="About Steve, written as a config file" />
+  </section>
+
+  <section class="surface" aria-labelledby="do-h">
+    <div class="wrap section do">
+      <div class="do-head reveal">
+        <h2 id="do-h">What I do</h2>
+        <p class="muted">Front-end work for in-house teams, from tokens to finished pages.</p>
+      </div>
+      <ol class="do-list">
+        {services.map((s, i) => (
+          <li class="reveal">
+            <span class="num">{pad2(i + 1)}</span>
+            <h3>{s.t}</h3>
+            <p>{s.d}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="wrap section how" aria-labelledby="how-h">
+    <div class="how-head">
+      <h2 id="how-h" class="reveal">How I build</h2>
+      <a class="more" href="/how-i-build/">The full process</a>
+    </div>
+    <ol class="steps stagger">
+      {steps.map((s, i) => (
+        <li class="reveal">
+          <span class="num">{pad2(i + 1)}</span>
+          <h3>{s.t}</h3>
+          <p>{s.d}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="wrap work-sec" aria-labelledby="work-h">
+    <h2 id="work-h" class="reveal">Selected work</h2>
+    {(() => {
+      let n = 0;
+      return featured.map((p) => {
+        const flip = p.layout !== "full" && n++ % 2 === 1;
+        return <WorkRow project={p} flip={flip} />;
+      });
+    })()}
+  </section>
+
+  <section class="rule-top">
+    <blockquote class="wrap section quote">
+      <p>{quote.split(" ").map((word, i) => <span class="word" style={`--i:${i}`}>{word + " "}</span>)}</p>
+    </blockquote>
+  </section>
+</Base>
+
+<style>
+  /* Hero: copy then code on small screens, side by side on wide ones. */
+  .hero {
+    display: grid;
+    gap: var(--gap);
+    padding-block: calc(var(--sec) - 1rem) calc(var(--sec) - 1.5rem);
+  }
+  .hero-copy { display: flex; flex-direction: column; gap: var(--gap); }
+  h1 { font-size: var(--fs-hero); line-height: 1.06; letter-spacing: -0.015em; }
+  .strap { font-size: clamp(1.1875rem, calc(1.1875rem + 1 * (100vw - 390px) / 1050), 1.25rem); max-width: 37.5rem; }
+  .hero :global(.hero-code) {
+    position: relative;
+    height: clamp(18.75rem, calc(18.75rem + 30 * (100vw - 390px) / 444), 20.625rem);
+    margin-top: 1rem;
+    overflow: hidden;
+    mask-image: linear-gradient(to bottom, transparent 0%, #000 22%, #000 70%, transparent 100%);
+  }
+  @media (min-width: 64rem) {
+    .hero {
+      grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+      gap: 4.5rem;
+      padding-block: 5.5rem 6.5rem;
+    }
+    .hero-copy { gap: 2.25rem; }
+    .strap { font-size: 1.25rem; }
+    .hero :global(.hero-code) {
+      height: auto;
+      margin: -5.5rem 0 -6.5rem;
+      mask-image: linear-gradient(to bottom, transparent 0%, #000 22%, #000 78%, transparent 100%);
+    }
+    .hero :global(.hero-code pre) { position: absolute; left: 8px; right: 0; top: 50%; translate: 0 -50%; }
+  }
+
+  /* What I do */
+  .do { display: grid; gap: 2rem; }
+  .do-head { display: flex; flex-direction: column; gap: 0.75rem; }
+  .do-head p { max-width: 20rem; }
+  .do-list { list-style: none; padding: 0; }
+  .do-list li {
+    display: grid;
+    grid-template-columns: 2.75rem minmax(0, 1fr);
+    gap: 0.25rem 0.75rem;
+    align-items: baseline;
+    padding-block: 1.375rem;
+    border-top: 1px solid var(--border);
+  }
+  .do-list h3 { font-size: var(--fs-item); line-height: 1.15; }
+  .do-list p { grid-column: 2; margin-top: 0.375rem; }
+  @media (min-width: 48rem) {
+    .do-head p { max-width: none; }
+  }
+  @media (min-width: 64rem) {
+    .do { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 5rem; }
+    .do-head { padding-top: 25px; gap: 1rem; }
+    .do-head p { max-width: 20rem; }
+    .do-list li { grid-template-columns: 3.5rem minmax(0, 5fr) minmax(0, 6fr); gap: 1.5rem; padding-block: 1.625rem; }
+    .do-list p { grid-column: auto; margin: 0; }
+  }
+
+  /* How I build */
+  .how-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 1rem 2.5rem; }
+  .more { font-weight: 700; }
+  .steps { list-style: none; padding: 0; margin-top: 2rem; display: grid; gap: 2rem var(--gap); }
+  .steps li { display: flex; flex-direction: column; gap: 0.75rem; padding-top: 1.375rem; border-top: 1px solid var(--text); }
+  .steps h3 { font-family: var(--sans); font-weight: 700; font-size: 1.25rem; line-height: 1.3; }
+  @media (max-width: 63.99rem) {
+    .how { display: flex; flex-direction: column; }
+    .how-head { display: contents; }
+    .how-head h2 { order: 1; }
+    .steps { order: 2; margin-bottom: 2rem; }
+    .how-head .more { order: 3; align-self: flex-start; }
+  }
+  @media (min-width: 48rem) { .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 64rem) { .steps { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 3rem; } }
+
+  /* Selected work */
+  .work-sec { padding-top: calc(var(--sec) / 2); padding-bottom: calc(var(--sec) / 2); }
+  @media (min-width: 64rem) { .work-sec { padding-top: var(--sec); padding-bottom: 0; } }
+
+  .quote p {
+    font-family: var(--serif);
+    font-style: italic;
+    font-weight: 300;
+    font-size: var(--fs-quote);
+    line-height: 1.2;
+    max-width: 26ch;
+  }
+</style>

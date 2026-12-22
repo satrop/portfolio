@@ -1,0 +1,32 @@
+---
+import { contact } from "../data/site";
+---
+<footer class="site-footer">
+  <div class="wrap">
+    <ul class="links">
+      <li><a href={contact.linkedin}>LinkedIn</a></li>
+      <li><a href={contact.github}>GitHub</a></li>
+      <li><a href={contact.resumePdf}>Resume (PDF)</a></li>
+    </ul>
+    <p class="wordmark" aria-hidden="true">Steve Portas</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer { padding-top: clamp(2.5rem, calc(2.5rem + 16 * (100vw - 390px) / 1050), 3.5rem); overflow: hidden; }
+  .links { display: flex; flex-wrap: wrap; gap: 0.25rem 1.75rem; list-style: none; padding: 0; }
+  .links a { display: inline-block; padding-block: 0.625rem; }
+  .wordmark {
+    margin: clamp(1rem, calc(1rem + 32 * (100vw - 390px) / 1050), 3rem) 0 0 -0.05em;
+    font-family: var(--serif);
+    font-weight: 700;
+    font-size: min(14.6vw, 13.25rem);
+    line-height: 1;
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+    color: var(--text);
+    /* crop the descender-free baseline so the name sits on the page edge */
+    height: 0.78em;
+    overflow: hidden;
+  }
+</style>

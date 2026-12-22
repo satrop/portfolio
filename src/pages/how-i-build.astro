@@ -1,0 +1,101 @@
+---
+import Base from "../layouts/Base.astro";
+import Code from "../components/Code.astro";
+import { steps, lorem, pad2 } from "../data/site";
+
+const checklist = `
+// a11y.checklist.js
+export const checklist = [
+  "Every control works with a keyboard",
+  "Focus is visible, always",
+  "Text hits 4.5:1, big text 3:1",
+  "Headings make an outline",
+  "Images say what they show",
+  "Nothing moves if you asked it not to",
+];
+
+// lorem ipsum dolor sit amet
+export const passes = 6;
+`;
+const stats = [
+  { n: "4.5:1", d: "Lorem ipsum dolor sit amet, the minimum for body text." },
+  { n: "0", d: "Consectetur adipiscing errors from automated checks." },
+  { n: "2", d: "Sed do eiusmod themes, light and dark." },
+  { n: "100", d: "Tempor incididunt lighthouse score, lorem ipsum." },
+];
+---
+<Base title="How I build">
+  <section class="wrap intro settle">
+    <h1>How I build</h1>
+    <p class="lead">{lorem.l1} {lorem.short}</p>
+  </section>
+
+  <section class="wrap process" aria-label="Process">
+    <ol>
+      {steps.map((s, i) => (
+        <li class="reveal">
+          <span class="num">{pad2(i + 1)}</span>
+          <h2>{s.t}</h2>
+          <div class="body">
+            <p>{lorem.l1} {lorem.l2}</p>
+            <p>{lorem.l3}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="surface" aria-labelledby="check-h">
+    <div class="wrap section split">
+      <div class="stack reveal">
+        <h2 id="check-h">The checklist</h2>
+        <p class="blurb">{lorem.l1}</p>
+      </div>
+      <Code class="checklist" code={checklist} label="The accessibility checklist, written as code" />
+    </div>
+  </section>
+
+  <section class="wrap section" aria-labelledby="site-h">
+    <div class="split site-head">
+      <h2 id="site-h" class="reveal">This site, by the numbers</h2>
+      <p class="blurb reveal">{lorem.l2}</p>
+    </div>
+    <dl class="stats stagger">
+      {stats.map((s) => (
+        <div class="reveal">
+          <dt class="num">{s.n}</dt>
+          <dd>{s.d}</dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+</Base>
+
+<style>
+  .blurb { font-size: var(--fs-blurb); }
+  .process { padding-bottom: var(--sec); }
+  .process ol { list-style: none; padding: 0; }
+  .process li {
+    display: grid;
+    gap: 0.75rem;
+    padding-block: clamp(2.25rem, calc(2.25rem + 28 * (100vw - 390px) / 1050), 4rem);
+    border-top: 1px solid var(--border);
+  }
+  .process h2 { font-size: var(--fs-h3); font-weight: 300; line-height: 1.1; }
+  .process .body { display: flex; flex-direction: column; gap: 1rem; font-size: var(--fs-blurb); }
+  @media (min-width: 64rem) {
+    .process li { grid-template-columns: 7.5rem minmax(0, 4fr) minmax(0, 6fr); gap: 2.5rem; }
+    .process .num { padding-top: 14px; }
+    .process h2 { font-size: 2.75rem; }
+  }
+  .stack { display: flex; flex-direction: column; gap: 1rem; }
+  .split > :global(.checklist) { overflow-x: auto; margin-top: 0.5rem; }
+  @media (min-width: 64rem) { .split > :global(.checklist) { margin: 0; } .split :global(.checklist .code) { font-size: 1rem; } }
+
+  .site-head { margin-bottom: clamp(2rem, calc(2rem + 24 * (100vw - 390px) / 1050), 3.5rem); }
+  .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem var(--gap); }
+  .stats div { display: flex; flex-direction: column; gap: 0.75rem; padding-top: 1.5rem; border-top: 1px solid var(--border); }
+  .stats dt { font-size: var(--fs-stat); line-height: 1; }
+  .stats dd { margin: 0; }
+  @media (min-width: 64rem) { .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+</style>

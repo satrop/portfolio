@@ -1,0 +1,31 @@
+---
+/* Tiny build-time highlighter for the decorative code blocks (no client JS). */
+interface Props { code: string; class?: string; label: string }
+const { code, class: cls, label } = Astro.props;
+const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const KW = new Set(["import", "from", "export", "default", "function", "const", "return", "true", "false"]);
+const tokenRe = /(\/\/.*$)|("(?:[^"\\]|\\.)*")|([A-Za-z_$][\w$]*)(?=\s*:)|([A-Za-z_$][\w$]*)|(\d+(?:\.\d+)?)|([{}()[\];,=.:])/g;
+
+function line(src: string) {
+  const t = src.trim();
+  if (t.startsWith("/*") || t.startsWith("*")) return `<span class="com">${esc(src)}</span>`;
+  let out = "", last = 0;
+  for (const m of src.matchAll(tokenRe)) {
+    out += esc(src.slice(last, m.index));
+    const [tok, com, str, key, word, num, punc] = m;
+    if (com) out += `<span class="com">${esc(tok)}</span>`;
+    else if (str) out += `<span class="str">${esc(tok)}</span>`;
+    else if (key) out += `<span class="prop">${esc(tok)}</span>`;
+    else if (word) out += KW.has(word) ? `<span class="kw">${esc(tok)}</span>` : esc(tok);
+    else if (num) out += `<span class="n">${esc(tok)}</span>`;
+    else if (punc) out += `<span class="punc">${esc(tok)}</span>`;
+    last = m.index! + tok.length;
+  }
+  return out + esc(src.slice(last));
+}
+const html = code.replace(/^\n|\n\s*$/g, "").split("\n").map((l, i) => `<span class="l" style="--i:${i}">${line(l)}</span>`).join("");
+---
+<figure class={cls}>
+  <figcaption class="sr-only">{label}</figcaption>
+  <pre class="code"><code set:html={html} /></pre>
+</figure>

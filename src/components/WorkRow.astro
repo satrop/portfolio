@@ -1,0 +1,128 @@
+---
+import { Image } from "astro:assets";
+import WorkArrow from "./WorkArrow.astro";
+import type { Project } from "../data/site";
+
+interface Props { project: Project; flip?: boolean; headingLevel?: "h2" | "h3" }
+const { project: p, flip = false, headingLevel: H = "h3" } = Astro.props;
+const full = p.layout === "full";
+---
+<article class:list={["work", full ? "full" : "split-row", { flip }]}>
+  <div class="media">
+    <div class="frame">
+      {p.image ? (
+        <Image class="shot" src={p.image} alt={p.alt ?? ""} widths={[480, 800, 1200, 1640]} sizes="(min-width: 64rem) 50vw, 100vw" />
+      ) : (
+        <div class="placeholder">Screenshot: component library docs</div>
+      )}
+      {full && <div class="scrim" aria-hidden="true" />}
+      {full && (
+        <div class="overlay">
+          <H class="title">{p.title}</H>
+          <p class="blurb">{p.blurb}</p>
+        </div>
+      )}
+    </div>
+    <div class="meta">
+      <p>{p.employer}</p>
+      {p.url && <WorkArrow href={p.url} label={p.title} />}
+    </div>
+  </div>
+  {!full && (
+    <div class="text reveal">
+      <H class="title">{p.title}</H>
+      <p class="blurb">{p.blurb}</p>
+    </div>
+  )}
+</article>
+
+<style>
+  .work { padding-block: clamp(2.5rem, calc(2.5rem + 72 * (100vw - 390px) / 1050), 7rem); }
+  .frame {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: var(--radius-img);
+    background: var(--surface);
+  }
+  .frame::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px var(--edge);
+    pointer-events: none;
+  }
+  .shot { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  .placeholder {
+    display: grid;
+    place-items: center;
+    height: 100%;
+    padding: 1rem;
+    font-size: var(--fs-small);
+    color: var(--muted);
+    text-align: center;
+  }
+  /* Greyscale until you show interest. Only where hover exists, so touch screens see colour. */
+  @media (hover: hover) {
+    .shot { filter: grayscale(1); transition: filter 0.6s ease; }
+    .work:hover .shot,
+    .work:focus-within .shot { filter: grayscale(0); }
+  }
+  .meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    min-height: 44px;
+    margin-top: 0.75rem;
+    font-size: var(--fs-small);
+    color: var(--muted);
+  }
+  .text { display: flex; flex-direction: column; gap: 1rem; max-width: 30rem; margin-top: 1rem; }
+  .title { font-size: var(--fs-h3); font-weight: 300; line-height: 1.1; }
+  .blurb { font-size: var(--fs-blurb); }
+
+  /* Full-width row: text sits on the image from tablet up, below it on phones. */
+  .scrim, .overlay { display: none; }
+  @media (max-width: 47.99rem) {
+    .full .media { display: flex; flex-direction: column; }
+    .full .frame { display: contents; }
+    .full .frame::after { display: none; }
+    .full .shot { aspect-ratio: 16 / 9; border-radius: var(--radius-img); outline: 1px solid var(--edge); outline-offset: -1px; }
+    .full .meta { order: 2; }
+    .full .overlay { display: flex; order: 3; flex-direction: column; gap: 1rem; margin-top: 1rem; }
+  }
+  @media (min-width: 48rem) {
+    .full .scrim {
+      display: block;
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgb(31 28 38 / 0.92) 0%, rgb(31 28 38 / 0.8) 30%, rgb(31 28 38 / 0) 66%);
+    }
+    .full .overlay {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      position: absolute;
+      left: clamp(2rem, calc(2rem + 24 * (100vw - 768px) / 672), 3.5rem);
+      right: 2rem;
+      bottom: clamp(2rem, calc(2rem + 16 * (100vw - 768px) / 672), 3rem);
+      max-width: 47.5rem;
+      color: #e4dfe3;
+    }
+    .full .overlay .title { font-size: clamp(2.5rem, calc(2.5rem + 16 * (100vw - 768px) / 672), 3.5rem); }
+  }
+
+  @media (min-width: 64rem) {
+    .split-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 6rem;
+      align-items: center;
+    }
+    .split-row .text { margin-top: 0; padding-bottom: 3.5rem; }
+    .flip .media { order: 2; }
+    .flip .text { order: 1; }
+  }
+</style>

@@ -1,0 +1,79 @@
+---
+import Base from "../layouts/Base.astro";
+import { lorem } from "../data/site";
+const timeline = [
+  { yrs: "2025 to now", role: "Lorem ipsum developer", org: "Astriata" },
+  { yrs: "20XX to 20XX", role: "Dolor sit amet developer", org: "Interactive Strategies" },
+  { yrs: "20XX to 20XX", role: "Consectetur developer", org: "Ingeniux" },
+  { yrs: "20XX to 20XX", role: "Adipiscing designer", org: "Lorem ipsum" },
+  { yrs: "20XX", role: "Art school", org: "Elit college" },
+];
+const off = ["Lorem ipsum", "Dolor sit amet", "Consectetur"];
+---
+<Base title="About">
+  <section class="wrap intro settle">
+    <h1>About</h1>
+    <p class="lead">{lorem.l1} {lorem.short}</p>
+  </section>
+
+  <section class="wrap split short" aria-labelledby="short-h">
+    <h2 id="short-h" class="reveal">The short version</h2>
+    <div class="prose">
+      <p class="reveal">{lorem.l1} {lorem.l2}</p>
+      <p class="reveal">{lorem.l3} {lorem.l1}</p>
+      <p class="reveal">{lorem.l2} {lorem.short}</p>
+    </div>
+  </section>
+
+  <section class="surface" aria-labelledby="been-h">
+    <div class="wrap section">
+      <h2 id="been-h" class="reveal">Where I've been</h2>
+      <ol class="timeline">
+        {timeline.map((t) => (
+          <li class="reveal">
+            <span class="num">{t.yrs}</span>
+            <h3>{t.role}</h3>
+            <span class="org">{t.org}</span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="wrap section" aria-labelledby="off-h">
+    <h2 id="off-h" class="reveal">Off the clock</h2>
+    <div class="off stagger">
+      {off.map((t) => (
+        <div class="reveal">
+          <h3>{t}</h3>
+          <p>{lorem.l2}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .short { padding-bottom: var(--sec); }
+  .short h2 { font-size: 2rem; font-weight: 300; }
+  .prose { display: flex; flex-direction: column; gap: 1.5rem; max-width: 45rem; }
+  .prose p { font-size: var(--fs-lead); line-height: 1.65; }
+  #been-h, #off-h { margin-bottom: clamp(1.75rem, calc(1.75rem + 12 * (100vw - 390px) / 1050), 2.5rem); }
+  .timeline { list-style: none; padding: 0; border-bottom: 1px solid var(--border); }
+  .timeline li {
+    display: grid;
+    gap: 0.25rem;
+    padding-block: 1.125rem;
+    border-top: 1px solid var(--border);
+  }
+  .timeline h3 { font-size: var(--fs-row); line-height: 1.2; font-weight: 400; }
+  .org { font-size: var(--fs-small); color: var(--muted); }
+  @media (min-width: 64rem) {
+    .timeline li { grid-template-columns: 13.75rem minmax(0, 5fr) minmax(0, 4fr); gap: 2.5rem; align-items: baseline; padding-block: 1.375rem; }
+    .org { font-size: var(--fs-body); }
+  }
+  .off { display: grid; gap: 2rem var(--gap); }
+  .off div { display: flex; flex-direction: column; gap: 0.75rem; padding-top: 1.5rem; border-top: 1px solid var(--border); }
+  .off h3 { font-size: 1.75rem; }
+  @media (min-width: 48rem) { .off { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+</style>

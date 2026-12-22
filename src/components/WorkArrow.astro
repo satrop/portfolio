@@ -1,0 +1,6 @@
+---
+import Icon from "./Icon.astro";
+interface Props { href: string; label: string }
+const { href, label } = Astro.props;
+---
+<a class="go" href={href} target="_blank" rel="noopener" aria-label={`Visit ${label} (opens in a new tab)`}><Icon name="arrow" size={20} /></a>

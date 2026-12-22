@@ -1,0 +1,115 @@
+/*
+ * Scroll motion. Everything here moves with the scroll position, in CSS only.
+ *
+ * The page is complete and still without this file: it only applies when the
+ * browser supports view timelines AND the visitor hasn't asked for reduced
+ * motion. Print never sees it.
+ *
+ * Ranges start as an element's top edge enters the screen ("cover 0px") and are
+ * mostly lengths, not percentages, so tall blocks don't stay faded and things
+ * near the end of a page still finish.
+ */
+@media screen and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .reveal,
+    .settle,
+    .hero-code pre,
+    .checklist .l,
+    .work .frame,
+    .work .shot,
+    .full .overlay,
+    .quote .word,
+    .cta,
+    .wordmark {
+      animation-duration: 1ms; /* Firefox needs a non-zero duration */
+      animation-timing-function: cubic-bezier(0.25, 0.6, 0.3, 1);
+      animation-fill-mode: both;
+    }
+
+    /* Text and rows rise into place. Headings also come into focus. */
+    .reveal {
+      --run: min(30vh, 15rem);
+      animation-name: rise;
+      animation-timeline: view();
+      animation-range: cover var(--late, 0px) cover calc(var(--run) + var(--late, 0px));
+    }
+    :is(h2, dt).reveal { animation-name: rise-focus; }
+
+    /* Side-by-side items follow each other, left to right. */
+    @media (min-width: 48rem) {
+      .stagger > :nth-child(2) { --late: 2.5rem; }
+      .stagger > :nth-child(3) { --late: 5rem; }
+      .stagger > :nth-child(4) { --late: 7.5rem; }
+    }
+
+    /* Page intros sink back as you leave them; the hero code drifts slower than the page. */
+    @media (min-height: 40rem) {
+      .settle {
+        animation-name: sink;
+        animation-timing-function: linear;
+        animation-timeline: view();
+        animation-range: exit 0% exit 100%;
+      }
+      .hero { view-timeline: --hero; }
+      .hero-code pre {
+        animation-name: drift;
+        animation-timing-function: linear;
+        animation-timeline: --hero;
+        animation-range: exit 0% exit 100%;
+      }
+    }
+
+    /* Work: the frame grows to full size while the screenshot inside pulls back. */
+    .work .media { view-timeline: --media; }
+    .work .frame { --from: 0.8; animation-name: grow; }
+    .work.full .frame { --from: 0.7; }
+    .work .shot { --from: 1.25; animation-name: grow; }
+    @media (max-width: 47.99rem) { .work.full .shot { --from: 0.8; } } /* no frame to crop it on phones */
+    .work .frame,
+    .work .shot {
+      animation-timing-function: linear; /* keep growing all the way up */
+      animation-timeline: --media;
+      animation-range: cover 0% cover 45%;
+    }
+    .full .overlay { animation-name: rise; animation-timeline: --media; animation-range: cover 25% cover 50%; }
+
+    /* The quote lights up word by word. */
+    .quote p { view-timeline: --quote; }
+    .quote .word {
+      animation-name: light;
+      animation-timeline: --quote;
+      animation-range: cover calc(16% + var(--i) * 1.6%) cover calc(24% + var(--i) * 1.6%);
+    }
+
+    /* The checklist writes itself in, line by line. */
+    .checklist { view-timeline: --code; }
+    .checklist .l {
+      animation-name: write;
+      animation-timeline: --code;
+      animation-range: cover calc(4rem + var(--i) * 1.25rem) cover calc(10rem + var(--i) * 1.25rem);
+    }
+
+    /* The closing band opens out to the page edges. */
+    .cta { animation-name: open; animation-timeline: view(); animation-range: cover 0px cover min(40vh, 20rem); }
+
+    /* The big name comes up from under the page edge. */
+    .site-footer { view-timeline: --foot; }
+    .wordmark { animation-name: surface; animation-timeline: --foot; animation-range: entry 20% entry 98%; }
+
+    /* Never leave keyboard focus on something half faded. */
+    :is(.reveal, .settle):has(:focus-visible) { animation: none; }
+  }
+}
+
+@keyframes rise { from { opacity: 0; translate: 0 3rem; } }
+@keyframes rise-focus { from { opacity: 0; translate: 0 3.5rem; filter: blur(8px); } }
+@keyframes sink {
+  40% { opacity: 1; }
+  to { opacity: 0; transform: translateY(4rem) scale(0.95); }
+}
+@keyframes drift { to { transform: translateY(8rem); } }
+@keyframes grow { from { scale: var(--from); } }
+@keyframes light { from { opacity: 0.15; } }
+@keyframes write { from { opacity: 0; translate: -1rem 0; } }
+@keyframes open { from { clip-path: inset(0 6% round 2rem); } to { clip-path: inset(0 0 round 0); } }
+@keyframes surface { from { translate: 0 70%; } }

@@ -1,0 +1,32 @@
+---
+/*
+ * Three rows of dots that swirl into an X. Every dot is the size of the theme
+ * icon's small dots. The menu has 12, the X shows 9: the middle row's four
+ * gather into the X's centre dot. The open state is the parent button's aria-expanded.
+ */
+const rows = [
+  // [x, y] in the menu, then [x, y] in the X, all measured from the centre
+  [-6.45, -7, -8, -8], [-2.15, -7, -4, -4], [2.15, -7, 4, -4], [6.45, -7, 8, -8],
+  [6.45, 0, 0, 0], [2.15, 0, 0, 0],
+  [6.45, 7, 8, 8], [2.15, 7, 4, 4], [-2.15, 7, -4, 4], [-6.45, 7, -8, 8],
+  [-6.45, 0, 0, 0], [-2.15, 0, 0, 0],
+];
+const angle = (x: number, y: number) => +((Math.atan2(y, x) * 180) / Math.PI).toFixed(2);
+const dots = rows.map(([mx, my, xx, xy], i) => {
+  const a = angle(mx, my);
+  return `--a0:${a}deg;--d0:${Math.hypot(mx, my).toFixed(2)}px;` +
+    `--a1:${xx ? angle(xx, xy) : a}deg;--d1:${Math.hypot(xx, xy).toFixed(2)}px;--i:${i}`;
+});
+---
+<svg class="menu-icon" aria-hidden="true" focusable="false" width="22" height="22" viewBox="0 0 22 22" fill="currentColor">
+  {dots.map((style) => <circle class="orbit-dot" cx="11" cy="11" r="1.6" style={style} />)}
+</svg>
+
+<style>
+  .menu-icon { --lag: 7ms; } /* 12 dots: keep them close, or they clump */
+  .orbit-dot { --a: calc(var(--a0) + var(--turn, 0deg)); --d: var(--d0); }
+  :global([aria-expanded="true"]) > .menu-icon .orbit-dot {
+    --a: calc(var(--a1) + 360deg + var(--turn, 0deg));
+    --d: var(--d1);
+  }
+</style>

@@ -1,0 +1,257 @@
+---
+import MenuIcon from "./MenuIcon.astro";
+import ThemeToggle from "./ThemeToggle.astro";
+import { nav, contact, pad2 } from "../data/site";
+
+const path = Astro.url.pathname.replace(/\/?$/, "/");
+const current = (href: string) => (path === href ? "page" : undefined);
+---
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="name" href="/">Steve Portas</a>
+    <!-- Wide screens: the menu opens in the bar. -->
+    <nav id="site-nav" class="bar-nav" aria-label="Main">
+      <ul>
+        {nav.map((item, i) => (
+          <li style={`--in:${nav.length - 1 - i};--out:${i}`}>
+            <a href={item.href} aria-current={current(item.href)}>{item.label}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+    <div class="tools">
+      <ThemeToggle />
+      <button type="button" class="icon-btn" data-menu-open aria-label="Menu" aria-expanded="false" aria-controls="site-nav site-menu">
+        <MenuIcon />
+      </button>
+    </div>
+  </div>
+</header>
+<!-- Arriving from the open bar menu: start open, before first paint, so it can close from there. -->
+<script is:inline>
+  if (sessionStorage.getItem("nav-open") && matchMedia("(min-width: 64rem)").matches) {
+    document.getElementById("site-nav").dataset.open = "";
+    document.querySelector("[data-menu-open]").setAttribute("aria-expanded", "true");
+  }
+  sessionStorage.removeItem("nav-open");
+</script>
+
+<!-- Small screens: the menu takes the whole screen. -->
+<dialog id="site-menu" class="menu" aria-label="Site menu">
+  <div class="site-header in-menu">
+    <div class="wrap bar">
+      <a class="name" href="/">Steve Portas</a>
+      <div class="tools">
+        <ThemeToggle />
+        <button type="button" class="icon-btn" data-menu-close aria-label="Close menu" aria-expanded="false" autofocus>
+          <MenuIcon />
+        </button>
+      </div>
+    </div>
+  </div>
+  <div class="wrap menu-body">
+    <nav aria-label="Main">
+      <ol>
+        {nav.map((item, i) => (
+          <li style={`--in:${i};--out:${nav.length - 1 - i}`}>
+            <span class="num">{pad2(i + 1)}</span>
+            <a href={item.href} aria-current={current(item.href)}>{item.label}</a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+    <div class="menu-links">
+      <a href={contact.linkedin}>LinkedIn</a>
+      <a href={contact.github}>GitHub</a>
+      <a href={contact.resumePdf}>Resume (PDF)</a>
+    </div>
+    <a class="btn btn-primary" href={`mailto:${contact.email}`}>Say hello</a>
+  </div>
+</dialog>
+
+<script>
+  const dialog = document.getElementById("site-menu") as HTMLDialogElement;
+  const barNav = document.getElementById("site-nav")!;
+  const opener = document.querySelector<HTMLButtonElement>("[data-menu-open]")!;
+  const closer = dialog.querySelector<HTMLButtonElement>("[data-menu-close]")!;
+  const wide = matchMedia("(min-width: 64rem)");
+  const expand = (button: HTMLElement, open: boolean) => button.setAttribute("aria-expanded", String(open));
+
+  /* Wide: in the bar */
+  const setBar = (open: boolean) => {
+    if (!open && barNav.contains(document.activeElement)) opener.focus();
+    barNav.toggleAttribute("data-open", open);
+    expand(opener, open);
+  };
+
+  /* Small: full screen */
+  const openDialog = () => {
+    dialog.showModal();
+    dialog.getBoundingClientRect(); // settle the closed styles, so opening animates from them
+    dialog.dataset.open = "";
+    expand(opener, true);
+    expand(closer, true);
+  };
+  const closeDialog = async () => {
+    delete dialog.dataset.open;
+    expand(closer, false);
+    // Wait for the items and backdrop, not the icon's own hover lap.
+    const moving = dialog.getAnimations({ subtree: true }).filter((a) => {
+      const el = (a.effect as KeyframeEffect | null)?.target;
+      return el && !el.closest("svg");
+    });
+    await Promise.allSettled(moving.map((a) => a.finished));
+    if (!("open" in dialog.dataset)) dialog.close();
+  };
+
+  opener.addEventListener("click", (e) => {
+    if (!wide.matches) return openDialog();
+    const open = !barNav.hasAttribute("data-open");
+    setBar(open);
+    // From the keyboard, go straight to the first item: it comes before the button.
+    if (open && e.detail === 0) barNav.querySelector("a")!.focus();
+  });
+  closer.addEventListener("click", closeDialog);
+
+  dialog.addEventListener("cancel", (e) => {
+    e.preventDefault();
+    closeDialog();
+  });
+  dialog.addEventListener("close", () => {
+    delete dialog.dataset.open;
+    expand(closer, false);
+    expand(opener, false);
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && barNav.hasAttribute("data-open")) setBar(false);
+  });
+
+  const plainClick = (e: MouseEvent) => !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey);
+  // Same-page links (e.g. "Home" while on Home) just close the menu.
+  const samePage = (a: HTMLAnchorElement) => a.getAttribute("aria-current") === "page";
+  dialog.querySelectorAll<HTMLAnchorElement>("nav a").forEach((a) =>
+    a.addEventListener("click", (e) => {
+      if (!plainClick(e) || !samePage(a)) return;
+      e.preventDefault();
+      closeDialog();
+    }),
+  );
+  barNav.querySelectorAll("a").forEach((a) =>
+    a.addEventListener("click", (e) => {
+      if (!plainClick(e)) return;
+      if (samePage(a)) {
+        e.preventDefault();
+        setBar(false);
+      } else {
+        sessionStorage.setItem("nav-open", "1");
+      }
+    }),
+  );
+
+  // Arrived with the bar menu open: close it once the page transition is done.
+  if (barNav.hasAttribute("data-open")) setTimeout(() => setBar(false), 450);
+
+  const reset = () => {
+    setBar(false);
+    if (dialog.open) dialog.close();
+  };
+  wide.addEventListener("change", reset);
+  // Back/forward can restore the page as it was left, menu open.
+  window.addEventListener("pageshow", (e) => e.persisted && reset());
+</script>
+
+<style>
+  .site-header { border-bottom: 1px solid var(--border); background: var(--bg); }
+  .bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding-block: clamp(1rem, calc(1rem + 16 * (100vw - 390px) / 1050), 2rem);
+  }
+  .name {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: clamp(1.25rem, calc(1.25rem + 4 * (100vw - 390px) / 1050), 1.5rem);
+    color: var(--text);
+  }
+  .tools { display: flex; align-items: center; gap: 8px; }
+
+  /* In-bar menu (wide screens). Items slide in from the right, nearest the button first. */
+  .bar-nav { display: none; }
+  @media (min-width: 64rem) {
+    .bar-nav { display: block; margin-inline: auto 1rem; }
+  }
+  .bar-nav ul { display: flex; gap: 2rem; list-style: none; padding: 0; }
+  .bar-nav li { visibility: hidden; opacity: 0; }
+  .bar-nav[data-open] li { visibility: visible; opacity: 1; }
+  .bar-nav a { display: block; padding-block: 0.625rem; color: var(--text); }
+  .bar-nav a[aria-current="page"] {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 5px;
+  }
+
+  /* Full-screen menu (small screens) */
+  .menu {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: var(--bg);
+    color: var(--text);
+    overflow-y: auto;
+  }
+  .menu::backdrop { background: var(--bg); }
+  .in-menu { view-transition-name: none; }
+  .menu-body { padding-block: calc(var(--sec) - 1.5rem) var(--sec); }
+  .menu ol { list-style: none; padding: 0; border-bottom: 1px solid var(--border); }
+  .menu li {
+    display: flex;
+    align-items: baseline;
+    gap: clamp(1.25rem, calc(1.25rem + 12 * (100vw - 390px) / 1050), 2rem);
+    padding-block: clamp(0.875rem, calc(0.875rem + 4 * (100vw - 390px) / 1050), 1.125rem);
+    border-top: 1px solid var(--border);
+  }
+  .menu li .num { width: 1.75rem; flex: none; }
+  .menu nav a {
+    font-family: var(--serif);
+    font-weight: 300;
+    font-size: var(--fs-menu);
+    line-height: 1.1;
+    color: var(--text);
+  }
+  .menu nav a[aria-current="page"],
+  .menu nav a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 8px;
+  }
+  .menu-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.75rem;
+    margin: 2.25rem 0 1.75rem;
+  }
+  .menu-links a { padding-block: 0.625rem; }
+
+  /* Closing plays the opening backwards: --in and --out are each item's place in the queue. */
+  @media (prefers-reduced-motion: no-preference) {
+    .bar-nav li, .menu li {
+      --t: 0.35s cubic-bezier(0.8, 0, 0.8, 0.3) calc(var(--out) * 50ms);
+      transition: opacity var(--t), translate var(--t), visibility var(--t);
+    }
+    .bar-nav[data-open] li, .menu[data-open] li {
+      --t: 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--in) * 50ms);
+    }
+    .bar-nav[data-open] li { transition: opacity var(--t), translate var(--t), visibility 0s; } /* focusable at once */
+    .bar-nav:not([data-open]) li { translate: 2rem 0; }
+    .menu:not([data-open]) li { opacity: 0; translate: 0 0.75rem; }
+
+    .menu, .menu::backdrop { transition: opacity 0.25s ease; }
+    .menu:not([data-open]), .menu:not([data-open])::backdrop { opacity: 0; transition-delay: 0.3s; }
+  }
+</style>

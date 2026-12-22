@@ -1,0 +1,138 @@
+---
+import Base from "../layouts/Base.astro";
+import { resume } from "../data/resume";
+import { contact } from "../data/site";
+const dates = (d: string) => d.replace(/\s*[–-]\s*/, " to ");
+const site = "satrop.github.io";
+---
+<Base title="Resume" cta={false} description="Steve Portas's resume: senior front-end developer, design systems and accessibility.">
+  <section class="wrap head settle">
+    <div>
+      <h1><span class="print-only">{resume.name}</span><span class="screen-only">Resume</span></h1>
+      <p class="lead">{resume.title}</p>
+      <p class="print-only contact">
+        <span>{contact.email}</span><span>{site}</span><span>linkedin.com/in/steven-portas</span><span>github.com/satrop</span>
+      </p>
+    </div>
+    <div class="actions">
+      <a class="btn btn-primary" href={contact.resumePdf} download>Download PDF</a>
+      <span class="links">
+        <a href={contact.linkedin}>LinkedIn</a>
+        <a href={contact.github}>GitHub</a>
+      </span>
+    </div>
+  </section>
+
+  <div class="wrap body">
+    <section class="block" aria-labelledby="sum-h">
+      <h2 id="sum-h" class="reveal">Summary</h2>
+      <div><p class="summary reveal">{resume.summary}</p></div>
+    </section>
+
+    <section class="block" aria-labelledby="exp-h">
+      <h2 id="exp-h" class="reveal">Experience</h2>
+      <div class="jobs">
+        {resume.jobs.map((j) => (
+          <article class="job reveal">
+            <div class="job-head">
+              <h3>{j.role}</h3>
+              <span class="num">{dates(j.dates)}</span>
+            </div>
+            <p class="org">{j.company}, {j.location}</p>
+            <ul>{j.points.map((pt) => <li>{pt}</li>)}</ul>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section class="block" aria-labelledby="skill-h">
+      <h2 id="skill-h" class="reveal">Skills</h2>
+      <div class="skills stagger">
+        {resume.skills.map((g) => (
+          <div class="reveal">
+            <h3>{g.group}</h3>
+            <ul>{g.items.map((i) => <li>{i}</li>)}</ul>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="block" aria-labelledby="edu-h">
+      <h2 id="edu-h" class="reveal">Education</h2>
+      <ul class="edu">
+        {resume.education.map((e) => (
+          <li><span>{e.name}, {e.school}</span><span class="num">{dates(e.dates)}</span></li>
+        ))}
+      </ul>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .print-only { display: none; }
+  .head {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap);
+    padding-block: calc(var(--sec) - 1rem) calc(var(--sec) - 1.5rem);
+  }
+  h1 { font-size: var(--fs-h1); line-height: 1.05; margin-bottom: 1rem; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.75rem; }
+  .links { display: flex; gap: 1.75rem; }
+  .links a { padding-block: 0.625rem; }
+  @media (min-width: 64rem) {
+    .head { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 4.5rem; align-items: end; padding-block: 6.5rem 4.5rem; }
+    .actions { flex-direction: row-reverse; justify-content: flex-start; padding-bottom: 0.5rem; }
+  }
+
+  .body { padding-bottom: var(--sec); }
+  .block { display: grid; gap: 1.25rem; padding-block: clamp(2.5rem, calc(2.5rem + 24 * (100vw - 390px) / 1050), 4rem); border-top: 1px solid var(--border); }
+  .block h2 { font-size: 2rem; font-weight: 300; }
+  @media (min-width: 64rem) { .block { grid-template-columns: minmax(0, 3fr) minmax(0, 8fr); gap: 5rem; } }
+
+  .summary { font-size: var(--fs-lead); line-height: 1.65; max-width: 47.5rem; }
+  .jobs { display: flex; flex-direction: column; gap: 2.5rem; }
+  .job-head { display: flex; flex-direction: column-reverse; gap: 0.25rem; }
+  @media (min-width: 48rem) { .job-head { flex-direction: row; justify-content: space-between; align-items: baseline; gap: 1.5rem; } .job-head .num { white-space: nowrap; } }
+  .job h3 { font-size: clamp(1.625rem, calc(1.625rem + 4 * (100vw - 390px) / 1050), 1.875rem); line-height: 1.2; }
+  .org { margin: 0.25rem 0 1rem; color: var(--muted); }
+  .job ul { padding-left: 1.25rem; display: flex; flex-direction: column; gap: 0.5rem; font-size: var(--fs-blurb); }
+
+  .skills { display: grid; gap: 1.75rem var(--gap); }
+  @media (min-width: 48rem) { .skills { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .skills h3 { font-family: var(--sans); font-weight: 700; font-size: var(--fs-body); margin-bottom: 0.75rem; }
+  .skills ul, .edu { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+  .edu li { display: flex; justify-content: space-between; align-items: baseline; gap: 1.5rem; font-size: var(--fs-blurb); }
+  .edu .num, .job-head .num { white-space: nowrap; }
+
+  /* ---------- print: this page is the PDF ---------- */
+  @page { size: letter; margin: 0.5in 0.55in; }
+  @media print {
+    :global(:root), :global(:root[data-theme]) { color-scheme: light; }
+    :global(body) { font-size: 9.5pt; line-height: 1.45; background: #fff; color: #2e2a36; }
+    :global(.site-header), :global(.site-footer), :global(.skip), :global(#site-menu), .actions, .screen-only { display: none !important; }
+    .print-only { display: block; }
+    h1 .print-only { display: inline; }
+    :global(.wrap) { padding-inline: 0; max-width: none; }
+    .head { display: block; padding: 0 0 10pt; }
+    h1 { font-size: 26pt; margin: 0 0 2pt; }
+    .lead { font-size: 12pt; }
+    .contact { display: flex; flex-wrap: wrap; gap: 0 14pt; margin-top: 4pt; font-size: 9pt; color: #5a5263; }
+    .body { padding: 0; }
+    .block { grid-template-columns: 1.15in minmax(0, 1fr); gap: 14pt; padding-block: 9pt; border-color: #8f8698; }
+    .block h2 { font-size: 13pt; }
+    .summary { font-size: 9.5pt; line-height: 1.5; max-width: none; }
+    .jobs { gap: 8pt; }
+    .job { break-inside: avoid; }
+    .job-head { flex-direction: row; justify-content: space-between; align-items: baseline; }
+    .job h3 { font-size: 11.5pt; }
+    .num { font-size: 8.5pt; }
+    .org { margin: 0 0 3pt; font-size: 9pt; }
+    .job ul { gap: 1.5pt; font-size: 9.5pt; }
+    .skills { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6pt 14pt; }
+    .skills h3 { font-size: 9.5pt; margin-bottom: 2pt; }
+    .skills ul { gap: 0; }
+    .edu li { font-size: 9.5pt; }
+    :global(.settle > *) { animation: none !important; opacity: 1 !important; translate: none !important; filter: none !important; }
+  }
+</style>

@@ -8,6 +8,9 @@
  * Ranges start as an element's top edge enters the screen ("cover 0px") and are
  * mostly lengths, not percentages, so tall blocks don't stay faded and things
  * near the end of a page still finish.
+ *
+ * Text never fades. It is uncovered at full strength as it moves, so whatever is
+ * showing always has the contrast it was designed with, even halfway through.
  */
 @media screen and (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
@@ -170,7 +173,7 @@
     .parts[data-intro="done"] > .body > *,
     .parts[data-intro="done"] > .meta > span { animation: none; }
 
-    /* Never leave keyboard focus on something half faded. */
+    /* Never leave keyboard focus on something half covered. */
     :is(.reveal, .settle, .overlay):has(:focus-visible),
     .reveal:focus-visible,
     :is(.parts, .rule):has(:focus-visible)::before,
@@ -179,16 +182,23 @@
   }
 }
 
-@keyframes rise { from { opacity: 0; translate: 0 3rem; } }
-@keyframes rise-focus { from { opacity: 0; translate: 0 3.5rem; filter: blur(8px); } }
-@keyframes sink {
-  40% { opacity: 1; }
-  to { opacity: 0; transform: translateY(4rem) scale(0.95); }
+/* The negative insets leave room for descenders, underlines and focus rings. */
+@keyframes rise {
+  from { clip-path: inset(-1rem -1rem 100%); translate: 0 3rem; }
+  to { clip-path: inset(-1rem); }
 }
+@keyframes rise-focus {
+  from { clip-path: inset(-1rem -1rem 100%); translate: 0 3.5rem; filter: blur(8px); }
+  to { clip-path: inset(-1rem); }
+}
+@keyframes sink { to { transform: translateY(4rem) scale(0.95); } }
 @keyframes drift { to { transform: translateY(8rem); } }
 @keyframes grow { from { scale: var(--from); } }
-@keyframes light { from { opacity: 0.15; } }
-@keyframes write { from { opacity: 0; translate: -1rem 0; } }
+@keyframes light { from { opacity: 0.6; } } /* the lowest that keeps big text over 3:1 in both themes */
+@keyframes write {
+  from { clip-path: inset(-1rem 100% -1rem -1rem); translate: -1rem 0; }
+  to { clip-path: inset(-1rem); }
+}
 @keyframes open { from { clip-path: inset(0 6% round 2rem); } to { clip-path: inset(0 0 round 0); } }
 @keyframes tint { from { background-color: transparent; } }
 @keyframes hold { from { opacity: 0; } to { opacity: 1; } }

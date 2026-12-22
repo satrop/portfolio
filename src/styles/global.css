@@ -269,7 +269,8 @@ a:not(.btn, .go, .skip, .inline, p a):is(:hover, :focus-visible, [aria-current="
 }
 
 @keyframes settle {
-  from { opacity: 0; translate: 0 2rem; filter: blur(8px); }
+  from { clip-path: inset(-1rem -1rem 100%); translate: 0 2rem; filter: blur(8px); }
+  to { clip-path: inset(-1rem); }
 }
 
 @media (prefers-reduced-motion: reduce) {

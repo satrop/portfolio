@@ -150,7 +150,12 @@
      * The script at the end of Base.astro marks them and sets --at, their start time.
      */
     :root[data-intro="wait"] main { animation: hold 2s step-end; } /* lets go by itself if the script never runs */
-    :root[data-intro="wait"] .reveal { animation: none; } /* so it is measured where it will end up */
+    /*
+     * Nothing runs until the script has chosen, so blocks are measured where they will end
+     * up and the clock starts a new animation. Safari drops one whose timeline changes midway.
+     */
+    :root[data-intro="wait"] :is(.reveal, .parts > *, .parts > .body > *),
+    :root[data-intro="wait"] :is(.parts, .rule)::before { animation: none; }
     .reveal[data-intro],
     :is(.parts, .rule)[data-intro]::before,
     .parts[data-intro] > :not(.body),

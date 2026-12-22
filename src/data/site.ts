@@ -3,19 +3,22 @@ import adlm from "../assets/work/adlm.jpg";
 import acofp from "../assets/work/acofp.jpg";
 import wilson from "../assets/work/wilson.jpg";
 
+/* The site lives in a folder (`base` in astro.config.mjs), so internal links go through this. */
+export const to = (path: string) => import.meta.env.BASE_URL.replace(/\/$/, "") + path;
+
 export const contact = {
   email: "satrop.io@icloud.com",
   linkedin: "https://www.linkedin.com/in/steven-portas/",
   github: "https://github.com/satrop",
-  resumePdf: "/steve-portas-resume.pdf",
+  resumePdf: to("/steve-portas-resume.pdf"),
 };
 
 export const nav = [
-  { label: "Home", href: "/" },
-  { label: "Work", href: "/work/" },
-  { label: "How I build", href: "/how-i-build/" },
-  { label: "About", href: "/about/" },
-  { label: "Resume", href: "/resume/" },
+  { label: "Home", href: to("/") },
+  { label: "Work", href: to("/work/") },
+  { label: "How I build", href: to("/how-i-build/") },
+  { label: "About", href: to("/about/") },
+  { label: "Resume", href: to("/resume/") },
 ];
 
 /* Placeholder copy until the content pass. */

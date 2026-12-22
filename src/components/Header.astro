@@ -1,14 +1,14 @@
 ---
 import MenuIcon from "./MenuIcon.astro";
 import ThemeToggle from "./ThemeToggle.astro";
-import { nav, contact, pad2 } from "../data/site";
+import { nav, contact, pad2, to } from "../data/site";
 
 const path = Astro.url.pathname.replace(/\/?$/, "/");
 const current = (href: string) => (path === href ? "page" : undefined);
 ---
 <header class="site-header">
   <div class="wrap bar">
-    <a class="name" href="/">Steve Portas</a>
+    <a class="name" href={to("/")}>Steve Portas</a>
     <!-- Wide screens: the menu opens in the bar. -->
     <nav id="site-nav" class="bar-nav" aria-label="Main">
       <ul>
@@ -40,7 +40,7 @@ const current = (href: string) => (path === href ? "page" : undefined);
 <dialog id="site-menu" class="menu" aria-label="Site menu">
   <div class="site-header in-menu">
     <div class="wrap bar">
-      <a class="name" href="/">Steve Portas</a>
+      <a class="name" href={to("/")}>Steve Portas</a>
       <div class="tools">
         <button type="button" class="icon-btn" data-menu-close aria-label="Close menu" aria-expanded="false" autofocus>
           <MenuIcon />

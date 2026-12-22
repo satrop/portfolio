@@ -1,4 +1,6 @@
-# satrop.github.io
+# portfolio
+
+Lives at https://satrop.github.io/portfolio/. Internal links go through `to()` in `src/data/site.ts`, so they keep the `/portfolio` part.
 
 Steve Portas's portfolio and CV, in the "Dusk on the Levels" design. Astro, plain CSS, very little JavaScript.
 

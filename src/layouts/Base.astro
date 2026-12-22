@@ -7,6 +7,7 @@ import "../styles/global.css";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import Cta from "../components/Cta.astro";
+import { to } from "../data/site";
 
 interface Props { title?: string; description?: string; cta?: boolean }
 const {
@@ -23,7 +24,7 @@ const fullTitle = title ? `${title} | Steve Portas` : "Steve Portas, front-end d
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    <link rel="icon" href="/favicon.ico" />
+    <link rel="icon" href={to("/favicon.ico")} />
     <meta name="theme-color" content="#d3cdd3" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#1f1c26" media="(prefers-color-scheme: dark)" />
     <!-- Theme: runs before paint so there is no flash. The only JS the theme needs. -->

@@ -4,7 +4,7 @@ import { chromium } from "playwright";
 
 const browser = await chromium.launch();
 const page = await browser.newPage();
-await page.goto("http://localhost:4321/resume/", { waitUntil: "networkidle" });
+await page.goto("http://localhost:4321/portfolio/resume/", { waitUntil: "networkidle" });
 await page.pdf({ path: "public/steve-portas-resume.pdf", preferCSSPageSize: true, printBackground: true });
 await browser.close();
 console.log("Saved public/steve-portas-resume.pdf");

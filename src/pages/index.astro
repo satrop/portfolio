@@ -2,7 +2,7 @@
 import Base from "../layouts/Base.astro";
 import Code from "../components/Code.astro";
 import WorkRow from "../components/WorkRow.astro";
-import { contact, featured, services, steps, pad2 } from "../data/site";
+import { contact, featured, services, steps, pad2, to } from "../data/site";
 
 const config = `
 /**
@@ -44,7 +44,7 @@ const quote = "Accessibility isn't something I add at the end. It's the first th
       <p class="strap">Twenty years of front-end and an art-school eye. I like things quiet, clear and built to last.</p>
       <div class="btn-row">
         <a class="btn btn-primary" href={`mailto:${contact.email}`}>Say hello</a>
-        <a class="btn btn-secondary" href="/work/">See my work</a>
+        <a class="btn btn-secondary" href={to("/work/")}>See my work</a>
       </div>
     </div>
     <Code class="hero-code" code={config} label="About Steve, written as a config file" />
@@ -71,7 +71,7 @@ const quote = "Accessibility isn't something I add at the end. It's the first th
   <section class="wrap section how" aria-labelledby="how-h">
     <div class="how-head">
       <h2 id="how-h" class="reveal">How I build</h2>
-      <a class="more reveal after" href="/how-i-build/">The full process</a>
+      <a class="more reveal after" href={to("/how-i-build/")}>The full process</a>
     </div>
     <ol class="steps stagger">
       {steps.map((s, i) => (

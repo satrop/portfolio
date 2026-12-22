@@ -141,14 +141,14 @@ a:not(.btn, .go, .skip, .inline, p a):is(:hover, :focus-visible, [aria-current="
 /*
  * Every button hovers the same way: one fill sweeps in from the left, and drains
  * back when you leave. Fading the colours instead would make the label vanish
- * halfway, where text and background meet. Here the label is painted by two
- * layers, and the hover one grows with the fill, so it changes exactly at the edge.
+ * halfway, where text and background meet. Here the label is painted in both colors,
+ * and the split moves with the fill, so it changes exactly at the edge. The label is
+ * its own span because Firefox can't clip one layer to text and leave another alone.
  */
 .btn {
   --face: transparent;
   --label: var(--text);
   display: inline-block;
-  padding: 14px 26px;
   border-radius: var(--radius);
   background-color: var(--face);
   color: var(--label);
@@ -157,6 +157,7 @@ a:not(.btn, .go, .skip, .inline, p a):is(:hover, :focus-visible, [aria-current="
   line-height: 1.4;
   text-decoration: none;
 }
+.btn > span { display: block; padding: 14px 26px; } /* as wide as the button, so the edges line up */
 .btn-primary { --face: var(--btn-bg); --label: var(--btn-text); }
 .btn-secondary { box-shadow: inset 0 0 0 1.5px var(--text); }
 .btn-inverse { --face: var(--btn-text); --label: var(--btn-bg); }
@@ -164,16 +165,17 @@ a:not(.btn, .go, .skip, .inline, p a):is(:hover, :focus-visible, [aria-current="
 @media (forced-colors: none) {
   .btn {
     --fill: 0%;
-    background-image:
-      linear-gradient(var(--bg), var(--bg)),
-      linear-gradient(var(--label), var(--label)),
-      linear-gradient(var(--text), var(--text));
-    background-size: var(--fill) 100%, 100% 100%, var(--fill) 100%;
+    background-image: linear-gradient(var(--text), var(--text));
+    background-size: var(--fill) 100%;
     background-repeat: no-repeat;
-    -webkit-background-clip: text, text, border-box;
-    background-clip: text, text, border-box;
-    -webkit-text-fill-color: transparent;
     transition: background-size 0.45s cubic-bezier(0.3, 0.6, 0.2, 1);
+  }
+  .btn > span {
+    background: linear-gradient(90deg, var(--bg) 50%, var(--label) 50%) calc(100% - var(--fill)) 0 / 200% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    transition: background-position 0.45s cubic-bezier(0.3, 0.6, 0.2, 1);
   }
   .btn:is(:hover, :focus-visible) { --fill: 100%; }
 }

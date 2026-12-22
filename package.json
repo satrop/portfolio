@@ -6,7 +6,8 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "pdf": "node scripts/resume-pdf.mjs"
+    "pdf": "node scripts/resume-pdf.mjs",
+    "og": "node scripts/og-image.mjs"
   },
   "keywords": [],
   "author": "",

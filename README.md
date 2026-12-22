@@ -7,6 +7,7 @@ Steve Portas's portfolio and CV, in the "Dusk on the Levels" design. Astro, plai
 - `npm run dev`: local dev server
 - `npm run build`: static build to `dist/`
 - `npm run pdf`: with `npm run preview` running, prints `/resume/` to `public/steve-portas-resume.pdf` (2 pages, US Letter)
+- `npm run og`: saves `scripts/og-image.html` as `public/og-image.png`, the picture shown when a link is shared (uses Chrome)
 
 ## Where things live
 

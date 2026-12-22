@@ -1,0 +1,31 @@
+<!doctype html>
+<!-- The picture that shows when the site is shared. `npm run og` saves it as public/og-image.png. -->
+<html lang="en" data-theme="dark">
+  <meta charset="utf-8" />
+  <link rel="stylesheet" href="../node_modules/@fontsource-variable/newsreader/opsz.css" />
+  <link rel="stylesheet" href="../node_modules/@fontsource-variable/atkinson-hyperlegible-next/index.css" />
+  <link rel="stylesheet" href="../src/styles/tokens.css" />
+  <style>
+    body { margin: 0; width: 1200px; height: 630px; position: relative; overflow: hidden; background: var(--bg); color: var(--text); }
+    .copy { position: absolute; left: 88px; top: 50%; translate: 0 -50%; width: 640px; }
+    h1 { margin: 0; font: 300 124px/1 var(--serif); letter-spacing: -0.02em; white-space: nowrap; }
+    p { margin: 36px 0 0; font: 300 36px/1.4 var(--sans); text-wrap: balance; }
+    /* The theme icon, large: a core with eight dots around it. */
+    svg { position: absolute; left: 690px; top: 55px; width: 520px; height: 520px; }
+  </style>
+  <body>
+    <div class="copy">
+      <h1>Steve Portas</h1>
+      <p>Calm, accessible design systems for teams doing good work.</p>
+    </div>
+    <svg viewBox="-260 -260 520 520" aria-hidden="true"></svg>
+    <script>
+      const dot = (x, y, r, fill) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" />`;
+      const ring = Array.from({ length: 8 }, (_, i) => {
+        const a = (i * Math.PI) / 4;
+        return dot(148 * Math.cos(a), 148 * Math.sin(a), 13, i === 5 ? "var(--num)" : "var(--text)");
+      });
+      document.querySelector("svg").innerHTML = dot(0, 0, 62, "var(--text)") + ring.join("");
+    </script>
+  </body>
+</html>

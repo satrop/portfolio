@@ -33,7 +33,7 @@ const stats = [
   <section class="wrap process" aria-label="Process">
     <ol>
       {steps.map((s, i) => (
-        <li class="reveal">
+        <li class="parts">
           <span class="num">{pad2(i + 1)}</span>
           <h2>{s.t}</h2>
           <div class="body">
@@ -47,9 +47,9 @@ const stats = [
 
   <section class="surface" aria-labelledby="check-h">
     <div class="wrap section split">
-      <div class="stack reveal">
-        <h2 id="check-h">The checklist</h2>
-        <p class="blurb">{lorem.l1}</p>
+      <div class="stack">
+        <h2 id="check-h" class="reveal">The checklist</h2>
+        <p class="blurb reveal after">{lorem.l1}</p>
       </div>
       <Code class="checklist" code={checklist} label="The accessibility checklist, written as code" />
     </div>
@@ -58,18 +58,67 @@ const stats = [
   <section class="wrap section" aria-labelledby="site-h">
     <div class="split site-head">
       <h2 id="site-h" class="reveal">This site, by the numbers</h2>
-      <p class="blurb reveal">{lorem.l2}</p>
+      <p class="blurb reveal after">{lorem.l2}</p>
     </div>
     <dl class="stats stagger">
       {stats.map((s) => (
-        <div class="reveal">
-          <dt class="num">{s.n}</dt>
+        <div class="parts">
+          <dt class="num">
+            <span class="sr-only">{s.n}</span>
+            <span aria-hidden="true" data-count>{s.n}</span>
+          </dt>
           <dd>{s.d}</dd>
         </div>
       ))}
     </dl>
   </section>
 </Base>
+
+<script>
+  /*
+   * Count the stats up from zero, once, as each comes into view. On a clock rather
+   * than the scroll, so nobody stops halfway and reads a wrong number. Screen
+   * readers get the real figure throughout.
+   */
+  const DURATION = 1400;
+  const format = (text: string, value: number) =>
+    text.replace(/^[\d.]+/, (n) => value.toFixed(n.split(".")[1]?.length ?? 0));
+
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    document.querySelectorAll<HTMLElement>("[data-count]").forEach((el, i) => {
+      const final = el.textContent!;
+      const target = parseFloat(final);
+      let done = false;
+      const finish = () => {
+        done = true;
+        el.textContent = final;
+      };
+      const count = (began: number) => {
+        const tick = (now: number) => {
+          if (done) return;
+          const t = Math.min(1, Math.max(0, now - began) / DURATION);
+          if (t === 1) return finish();
+          el.textContent = format(final, target * (1 - (1 - t) ** 3));
+          requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      };
+
+      el.textContent = format(final, 0);
+      // Each column starts a little higher up the screen, in step with its scroll motion.
+      const observer = new IntersectionObserver(
+        ([entry]) => {
+          if (!entry.isIntersecting) return;
+          observer.disconnect();
+          count(performance.now());
+        },
+        { rootMargin: `0px 0px -${12 + i * 5}% 0px` },
+      );
+      observer.observe(el);
+      addEventListener("beforeprint", finish);
+    });
+  }
+</script>
 
 <style>
   .blurb { font-size: var(--fs-blurb); }

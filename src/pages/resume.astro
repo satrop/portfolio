@@ -24,44 +24,44 @@ const site = "satrop.github.io";
   </section>
 
   <div class="wrap body">
-    <section class="block" aria-labelledby="sum-h">
+    <section class="block rule" aria-labelledby="sum-h">
       <h2 id="sum-h" class="reveal">Summary</h2>
-      <div><p class="summary reveal">{resume.summary}</p></div>
+      <div><p class="summary reveal after">{resume.summary}</p></div>
     </section>
 
-    <section class="block" aria-labelledby="exp-h">
+    <section class="block rule" aria-labelledby="exp-h">
       <h2 id="exp-h" class="reveal">Experience</h2>
       <div class="jobs">
         {resume.jobs.map((j) => (
-          <article class="job reveal">
-            <div class="job-head">
+          <article class="job">
+            <div class="job-head reveal">
               <h3>{j.role}</h3>
               <span class="num">{dates(j.dates)}</span>
             </div>
-            <p class="org">{j.company}, {j.location}</p>
-            <ul>{j.points.map((pt) => <li>{pt}</li>)}</ul>
+            <p class="org reveal after">{j.company}, {j.location}</p>
+            <ul>{j.points.map((pt) => <li class="reveal">{pt}</li>)}</ul>
           </article>
         ))}
       </div>
     </section>
 
-    <section class="block" aria-labelledby="skill-h">
+    <section class="block rule" aria-labelledby="skill-h">
       <h2 id="skill-h" class="reveal">Skills</h2>
       <div class="skills stagger">
         {resume.skills.map((g) => (
-          <div class="reveal">
-            <h3>{g.group}</h3>
-            <ul>{g.items.map((i) => <li>{i}</li>)}</ul>
+          <div>
+            <h3 class="reveal">{g.group}</h3>
+            <ul>{g.items.map((i) => <li class="reveal">{i}</li>)}</ul>
           </div>
         ))}
       </div>
     </section>
 
-    <section class="block" aria-labelledby="edu-h">
+    <section class="block rule" aria-labelledby="edu-h">
       <h2 id="edu-h" class="reveal">Education</h2>
       <ul class="edu">
         {resume.education.map((e) => (
-          <li><span>{e.name}, {e.school}</span><span class="num">{dates(e.dates)}</span></li>
+          <li class="reveal"><span>{e.name}, {e.school}</span><span class="num">{dates(e.dates)}</span></li>
         ))}
       </ul>
     </section>

@@ -30,7 +30,7 @@ const off = ["Lorem ipsum", "Dolor sit amet", "Consectetur"];
       <h2 id="been-h" class="reveal">Where I've been</h2>
       <ol class="timeline">
         {timeline.map((t) => (
-          <li class="reveal">
+          <li class="parts">
             <span class="num">{t.yrs}</span>
             <h3>{t.role}</h3>
             <span class="org">{t.org}</span>
@@ -44,7 +44,7 @@ const off = ["Lorem ipsum", "Dolor sit amet", "Consectetur"];
     <h2 id="off-h" class="reveal">Off the clock</h2>
     <div class="off stagger">
       {off.map((t) => (
-        <div class="reveal">
+        <div class="parts">
           <h3>{t}</h3>
           <p>{lorem.l2}</p>
         </div>

@@ -1,6 +1,7 @@
 ---
 import Icon from "./Icon.astro";
-interface Props { href: string; label: string }
-const { href, label } = Astro.props;
+interface Props { href: string; label: string; extra?: boolean }
+// extra: the row already has a link with this address, so skip this one for keyboards and screen readers.
+const { href, label, extra = false } = Astro.props;
 ---
-<a class="go" href={href} target="_blank" rel="noopener" aria-label={`Visit ${label} (opens in a new tab)`}><Icon name="arrow" size={20} /></a>
+<a class="go" href={href} target="_blank" rel="noopener" aria-label={`Visit ${label} (opens in a new tab)`} {...(extra && { tabindex: -1, "aria-hidden": "true" })}><Icon name="arrow" size={20} /></a>

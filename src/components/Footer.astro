@@ -1,5 +1,11 @@
 ---
 import { contact } from "../data/site";
+
+// Each letter is its own box so it can move, which loses the font's kerning. This puts it back (in em).
+const name: [string, number][] = [
+  ["S", 0], ["t", -0.0082], ["e", -0.0072], ["v", -0.0131], ["e", -0.0358], [" ", 0],
+  ["P", 0], ["o", -0.0328], ["r", 0], ["t", 0.0077], ["a", 0.0065], ["s", 0],
+];
 ---
 <footer class="site-footer">
   <div class="wrap">
@@ -8,7 +14,7 @@ import { contact } from "../data/site";
       <li><a href={contact.github}>GitHub</a></li>
       <li><a href={contact.resumePdf}>Resume (PDF)</a></li>
     </ul>
-    <p class="wordmark" aria-hidden="true">Steve Portas</p>
+    <p class="wordmark" aria-hidden="true">{name.map(([letter, kern], i) => <span style={`--i:${i};margin-left:${kern}em`}>{letter}</span>)}</p>
   </div>
 </footer>
 
@@ -29,4 +35,5 @@ import { contact } from "../data/site";
     height: 0.78em;
     overflow: hidden;
   }
+  .wordmark span { display: inline-block; white-space: pre; }
 </style>

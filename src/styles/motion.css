@@ -11,7 +11,6 @@
  */
 @media screen and (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
-    .reveal,
     .settle,
     .hero-code pre,
     .checklist .l,
@@ -20,26 +19,74 @@
     .full .overlay,
     .quote .word,
     .cta,
-    .wordmark {
+    .site-footer .links li,
+    .wordmark span {
       animation-duration: 1ms; /* Firefox needs a non-zero duration */
       animation-timing-function: cubic-bezier(0.25, 0.6, 0.3, 1);
       animation-fill-mode: both;
     }
 
-    /* Text and rows rise into place. Headings also come into focus. */
-    .reveal {
-      --run: min(30vh, 15rem);
-      animation-name: rise;
-      animation-timeline: view();
-      animation-range: cover var(--late, 0px) cover calc(var(--run) + var(--late, 0px));
-    }
-    :is(h2, dt).reveal { animation-name: rise-focus; }
+    /*
+     * Text rises into place, headings also come into focus.
+     *   .reveal   one block that moves as a whole
+     *   .parts    a row that builds up: its line draws across, then each child follows
+     *   .rule     just the line
+     *   .stagger  a parent whose items sit side by side, so they go left to right
+     *   .after    comes in a beat later than its neighbour (a heading's intro line)
+     * --u is 1% of the window's height (capped), so it plays at the same place on any screen.
+     */
+    :root { --u: min(1vh, 14px); }
+    /* Close to the end of a page there is less scroll left to finish in. */
+    .cta, .edu { --u: min(1vh, 6px); }
 
-    /* Side-by-side items follow each other, left to right. */
+    .reveal,
+    :is(.parts, .rule)::before,
+    .parts > :not(.body),
+    .parts > .body > * {
+      --start: calc((3 + var(--col, 0) * 5 + var(--step, 0) * 4.5) * var(--u));
+      animation: rise 1ms cubic-bezier(0.35, 0.3, 0.35, 1) both;
+      animation-timeline: view();
+      animation-range: cover var(--start) cover calc(var(--start) + 22 * var(--u));
+    }
+    :is(h2, h3).reveal,
+    .parts > :is(h2, h3, dt) { animation-name: rise-focus; }
+
+    .parts, .rule { view-timeline: --row; position: relative; border-top-color: transparent !important; }
+    :is(.parts, .rule)::before,
+    .parts > :not(.body),
+    .parts > .body > * { animation-timeline: --row; }
+    :is(.parts, .rule)::before {
+      content: "";
+      position: absolute;
+      inset: -1px 0 auto;
+      height: 1px;
+      background: var(--line, var(--border));
+      transform-origin: 0 50%;
+      animation-name: draw;
+    }
+    .steps { --line: var(--text); }
+
+    .after,
+    .parts > :nth-child(2) { --step: 1; }
+    .parts > :nth-child(3),
+    .parts > .body > :first-child { --step: 2; }
+    .parts > :nth-child(4),
+    .parts > .body > :nth-child(2) { --step: 3; }
     @media (min-width: 48rem) {
-      .stagger > :nth-child(2) { --late: 2.5rem; }
-      .stagger > :nth-child(3) { --late: 5rem; }
-      .stagger > :nth-child(4) { --late: 7.5rem; }
+      .stagger > :nth-child(2) { --col: 1; }
+      .stagger > :nth-child(3) { --col: 2; }
+      .stagger > :nth-child(4) { --col: 3; }
+    }
+    /* On wide screens .meta is display: contents, so its pieces move instead. */
+    @media (min-width: 64rem) {
+      .index .meta > span {
+        --start: calc((3 + var(--step) * 4.5) * var(--u));
+        display: block;
+        animation: rise 1ms cubic-bezier(0.35, 0.3, 0.35, 1) both;
+        animation-timeline: --row;
+        animation-range: cover var(--start) cover calc(var(--start) + 22 * var(--u));
+      }
+      .index .meta > .sep { display: none; }
     }
 
     /* Page intros sink back as you leave them; the hero code drifts slower than the page. */
@@ -78,7 +125,7 @@
     .quote .word {
       animation-name: light;
       animation-timeline: --quote;
-      animation-range: cover calc(16% + var(--i) * 1.6%) cover calc(24% + var(--i) * 1.6%);
+      animation-range: cover calc(12% + var(--i) * 1.4%) cover calc(20% + var(--i) * 1.4%);
     }
 
     /* The checklist writes itself in, line by line. */
@@ -92,12 +139,55 @@
     /* The closing band opens out to the page edges. */
     .cta { animation-name: open; animation-timeline: view(); animation-range: cover 0px cover min(40vh, 20rem); }
 
-    /* The big name comes up from under the page edge. */
+    /* Footer: the links come in one by one, then the big name rises letter by letter. */
     .site-footer { view-timeline: --foot; }
-    .wordmark { animation-name: surface; animation-timeline: --foot; animation-range: entry 20% entry 98%; }
+    .site-footer .links li {
+      animation-name: rise;
+      animation-timeline: --foot;
+      animation-range: entry calc(12% + var(--step, 0) * 9%) entry calc(50% + var(--step, 0) * 9%);
+    }
+    .site-footer .links :nth-child(2) { --step: 1; }
+    .site-footer .links :nth-child(3) { --step: 2; }
+    .wordmark span {
+      animation-name: surface;
+      animation-timeline: --foot;
+      animation-range: entry calc(32% + var(--i) * 3%) entry calc(66% + var(--i) * 3%);
+    }
+
+    /*
+     * Opening sequence: blocks on screen at load play on a clock, not the scroll.
+     * The script at the end of Base.astro marks them and sets --at, their start time.
+     */
+    :root[data-intro="wait"] main { animation: hold 2s step-end; } /* lets go by itself if the script never runs */
+    :root[data-intro="wait"] .reveal { animation: none; } /* so it is measured where it will end up */
+    .reveal[data-intro],
+    :is(.parts, .rule)[data-intro]::before,
+    .parts[data-intro] > :not(.body),
+    .parts[data-intro] > .body > *,
+    .parts[data-intro] > .meta > span {
+      animation-timeline: auto;
+      animation-range: normal;
+      animation-duration: 0.9s;
+      animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+      animation-delay: calc(var(--at) + var(--step, 0) * 90ms);
+    }
+    /* These keep their own scroll motion inside, and arrive as a whole. */
+    :is(.media, .checklist, .quote p)[data-intro="play"] {
+      animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) var(--at) both;
+    }
+    .surface[data-intro="play"] { animation: tint 0.9s ease var(--at) both; }
+    .reveal[data-intro="done"],
+    :is(.parts, .rule)[data-intro="done"]::before,
+    .parts[data-intro="done"] > *,
+    .parts[data-intro="done"] > .body > *,
+    .parts[data-intro="done"] > .meta > span { animation: none; }
 
     /* Never leave keyboard focus on something half faded. */
-    :is(.reveal, .settle):has(:focus-visible) { animation: none; }
+    :is(.reveal, .settle, .overlay):has(:focus-visible),
+    .reveal:focus-visible,
+    :is(.parts, .rule):has(:focus-visible)::before,
+    .parts:has(:focus-visible) *,
+    .site-footer:has(:focus-visible) .links li { animation: none; }
   }
 }
 
@@ -112,4 +202,7 @@
 @keyframes light { from { opacity: 0.15; } }
 @keyframes write { from { opacity: 0; translate: -1rem 0; } }
 @keyframes open { from { clip-path: inset(0 6% round 2rem); } to { clip-path: inset(0 0 round 0); } }
-@keyframes surface { from { translate: 0 70%; } }
+@keyframes tint { from { background-color: transparent; } }
+@keyframes hold { from { opacity: 0; } to { opacity: 1; } }
+@keyframes draw { from { transform: scaleX(0); } }
+@keyframes surface { from { translate: 0 100%; } }

@@ -6,32 +6,37 @@ import type { Project } from "../data/site";
 interface Props { project: Project; flip?: boolean; headingLevel?: "h2" | "h3" }
 const { project: p, flip = false, headingLevel: H = "h3" } = Astro.props;
 const full = p.layout === "full";
+// The title is the row's one tab stop. The image and arrow go to the same place, for mouse and touch.
+const link = p.url && { href: p.url, target: "_blank", rel: "noopener" };
 ---
 <article class:list={["work", full ? "full" : "split-row", { flip }]}>
   <div class="media">
     <div class="frame">
       {p.image ? (
-        <Image class="shot" src={p.image} alt={p.alt ?? ""} widths={[480, 800, 1200, 1640]} sizes="(min-width: 64rem) 50vw, 100vw" />
+        <a {...link} class="shot-link" tabindex={link && -1}>
+          <Image class="shot" src={p.image} alt={p.alt ?? ""} widths={[480, 800, 1200, 1640]} sizes="(min-width: 64rem) 50vw, 100vw" />
+          {link && <span class="sr-only"> (opens in a new tab)</span>}
+        </a>
       ) : (
         <div class="placeholder">Screenshot: component library docs</div>
       )}
       {full && <div class="scrim" aria-hidden="true" />}
       {full && (
         <div class="overlay">
-          <H class="title">{p.title}</H>
+          <H class="title">{link ? <a {...link}>{p.title}<span class="sr-only"> (opens in a new tab)</span></a> : p.title}</H>
           <p class="blurb">{p.blurb}</p>
         </div>
       )}
     </div>
-    <div class="meta">
+    <div class="meta reveal">
       <p>{p.employer}</p>
-      {p.url && <WorkArrow href={p.url} label={p.title} />}
+      {p.url && <WorkArrow href={p.url} label={p.title} extra />}
     </div>
   </div>
   {!full && (
-    <div class="text reveal">
-      <H class="title">{p.title}</H>
-      <p class="blurb">{p.blurb}</p>
+    <div class="text">
+      <H class="title reveal">{link ? <a {...link}>{p.title}<span class="sr-only"> (opens in a new tab)</span></a> : p.title}</H>
+      <p class="blurb reveal after">{p.blurb}</p>
     </div>
   )}
 </article>
@@ -81,6 +86,8 @@ const full = p.layout === "full";
   }
   .text { display: flex; flex-direction: column; gap: 1rem; max-width: 30rem; margin-top: 1rem; }
   .title { font-size: var(--fs-h3); font-weight: 300; line-height: 1.1; }
+  .title a { color: inherit; }
+  .shot-link { display: contents; }
   .blurb { font-size: var(--fs-blurb); }
 
   /* Full-width row: text sits on the image from tablet up, below it on phones. */
@@ -98,6 +105,7 @@ const full = p.layout === "full";
       display: block;
       position: absolute;
       inset: 0;
+      pointer-events: none; /* clicks go to the image */
       background: linear-gradient(to top, rgb(31 28 38 / 0.92) 0%, rgb(31 28 38 / 0.8) 30%, rgb(31 28 38 / 0) 66%);
     }
     .full .overlay {
@@ -110,7 +118,9 @@ const full = p.layout === "full";
       bottom: clamp(2rem, calc(2rem + 16 * (100vw - 768px) / 672), 3rem);
       max-width: 47.5rem;
       color: #e4dfe3;
+      pointer-events: none;
     }
+    .full .overlay a { pointer-events: auto; }
     .full .overlay .title { font-size: clamp(2.5rem, calc(2.5rem + 16 * (100vw - 768px) / 672), 3.5rem); }
   }
 

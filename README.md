@@ -10,7 +10,7 @@ Steve Portas's portfolio and CV, in the "Dusk on the Levels" design. Astro, plai
 
 - Tokens (light and dark, fluid sizes): `src/styles/tokens.css`
 - Shared styles, page and icon motion: `src/styles/global.css`
-- Scroll motion: `src/styles/motion.css` (add `reveal` to anything that should rise in, `stagger` to its parent if items sit side by side)
+- Scroll motion: `src/styles/motion.css`. Add `reveal` to a block that moves as a whole, `parts` to a row that builds up piece by piece, `rule` to a block whose top line draws in, `stagger` to a parent whose items sit side by side, `after` to come in a beat later
 - Site copy and projects: `src/data/site.ts` (lorem ipsum marks copy still to write)
 - Resume content: `src/data/resume.ts` (the `/resume/` page and the PDF both read it)
 
@@ -20,6 +20,8 @@ CSS does everything it can. JS is only used where CSS can't:
 
 - Theme toggle: remembers your choice (localStorage) and is applied before first paint.
 - Theme icon: the click spiral, and the circle of light that grows from or shrinks into it (a same-page view transition). The hover lap is CSS.
+- Stats on How I build: count up from zero when they come into view.
+- Opening sequence: finds which blocks are on screen at load and gives them a start time, so they play in order after the title.
 - Menu: on wide screens it opens in the header bar; on small screens it opens the native `<dialog>` as a modal, which gives focus trapping.
 
 ## Motion
@@ -27,7 +29,7 @@ CSS does everything it can. JS is only used where CSS can't:
 All motion is off under `prefers-reduced-motion: reduce`.
 
 - Page-to-page: cross-document view transitions (`@view-transition`), progressive.
-- Scroll: headings and rows rise in, screenshots grow, the quote lights up word by word, the closing band opens out. All CSS (`animation-timeline: view()`), inside `@supports`, so browsers without it just show the content.
+- Scroll: headings and text rise in, rows build up piece by piece, screenshots grow, the quote lights up word by word, the closing band opens out. All CSS (`animation-timeline: view()`), inside `@supports`, so browsers without it just show the content.
 - Menu: items stagger in, and closing plays it backwards. After following a link from the bar menu, the next page starts with it open and then closes it.
 - Nav icons: dots placed by angle and distance (`.orbit-dot`), so moving between states swirls them.
-- Hover: screenshots go from greyscale to colour, arrows nudge up and right.
+- Hover: link underlines draw in from the left and leave to the right, screenshots go from greyscale to colour, arrows nudge up and right.

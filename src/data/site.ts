@@ -2,6 +2,7 @@ import aphl from "../assets/work/aphl.jpg";
 import adlm from "../assets/work/adlm.jpg";
 import acofp from "../assets/work/acofp.jpg";
 import wilson from "../assets/work/wilson.jpg";
+import whitman from "../assets/work/whitman.jpg";
 
 /* The site lives in a folder (`base` in astro.config.mjs), so internal links go through this. */
 export const to = (path: string) => import.meta.env.BASE_URL.replace(/\/$/, "") + path;
@@ -35,6 +36,7 @@ export type Project = {
   blurb: string;
   url?: string;
   image?: ImageMetadata;
+  /** Describes the image, or the one still to come. */
   alt?: string;
   layout?: "split" | "full";
 };
@@ -44,7 +46,7 @@ export const featured: Project[] = [
   {
     title: "APHL",
     employer: "Astriata",
-    blurb: "The Association of Public Health Laboratories, the people behind the labs that keep communities safe. Built in Astro and SCSS. [WHAT YOU DID]",
+    blurb: "The Association of Public Health Laboratories, the people behind the labs that keep communities safe. I built every part of the front end in Astro and SCSS. The menu was a beast: lots of levels, full keyboard control, and it had to hold together at every screen size.",
     url: "https://aphl.org/",
     image: aphl,
     alt: "APHL home page",
@@ -52,7 +54,7 @@ export const featured: Project[] = [
   {
     title: "ADLM",
     employer: "Interactive Strategies",
-    blurb: "The Association for Diagnostics and Laboratory Medicine, a global community of lab professionals. Built with Twig, SCSS and jQuery. [WHAT YOU DID]",
+    blurb: "The Association for Diagnostics and Laboratory Medicine, a global community of lab professionals. I built the whole front end on my own with Twig, SCSS and jQuery. The challenge was the pace: a lot of components on a tight timeline.",
     url: "https://myadlm.org/",
     image: adlm,
     alt: "ADLM home page",
@@ -60,7 +62,7 @@ export const featured: Project[] = [
   {
     title: "Family Physicians DO More",
     employer: "Astriata",
-    blurb: "A campaign site for ACOFP, inviting students into osteopathic family medicine. Built in Astro and SCSS. [WHAT YOU DID]",
+    blurb: "A campaign site for ACOFP, inviting students into osteopathic family medicine. I built all of the front end in Astro and SCSS. It's a lovely design, and the handoff was one of the best I've ever had, which made it a breeze to build.",
     url: "https://acofp.org/family-physicians-do-more",
     image: acofp,
     alt: "Family Physicians DO More campaign page",
@@ -68,16 +70,25 @@ export const featured: Project[] = [
   },
   {
     title: "Wilson Center",
-    employer: "Ingeniux",
-    blurb: "A nonpartisan forum on global affairs, with years of research to keep findable. Built with Twig, SCSS and jQuery. [WHAT YOU DID]",
+    employer: "Interactive Strategies",
+    blurb: "A nonpartisan forum on global affairs, with years of research to keep findable. I was one of a few front-end developers on this build, and I made many of its components, including cards and heroes, with Twig, SCSS and jQuery.",
     url: "https://www.wilsoncenter.org/",
     image: wilson,
     alt: "Wilson Center home page",
   },
   {
+    title: "Whitman College",
+    employer: "Ingeniux",
+    blurb: "A liberal arts college in Walla Walla, Washington. I built the whole front end myself.",
+    url: "https://www.whitman.edu/",
+    image: whitman,
+    alt: "Whitman College home page",
+  },
+  {
     title: "A component library",
     employer: "Astriata, 2025 to now",
-    blurb: "28 Astro components and the design tokens behind them, documented so the whole team can use them.",
+    blurb: "33 Astro components, built from scratch, and the design tokens behind them. Give it one hex color and it works out the utility classes, the swatches and the contrast checks. It's documented so a junior developer can jump straight in.",
+    alt: "component library docs",
   },
 ];
 
@@ -93,15 +104,6 @@ export const steps = [
   { t: "Build it with AI", d: "AI helps me move faster through the routine parts." },
   { t: "Check it by hand", d: "Keyboard, screen reader and contrast, every time." },
   { t: "Document it", d: "Write it down so the next person can pick it up." },
-];
-
-export const moreWork = [
-  { year: "2024", title: "Lorem ipsum foundation", employer: "Astriata", stack: "Astro, SCSS" },
-  { year: "2023", title: "Dolor sit council", employer: "Astriata", stack: "Astro, SCSS" },
-  { year: "2022", title: "Amet institute", employer: "Interactive Strategies", stack: "Twig, jQuery" },
-  { year: "2021", title: "Consectetur alliance", employer: "Interactive Strategies", stack: "Twig, SCSS" },
-  { year: "2019", title: "Adipiscing society", employer: "Ingeniux", stack: "HTML, SCSS" },
-  { year: "2018", title: "Elit trust", employer: "Ingeniux", stack: "HTML, jQuery" },
 ];
 
 export const pad2 = (n: number) => String(n).padStart(2, "0");

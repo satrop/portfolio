@@ -18,7 +18,7 @@ const link = p.url && { href: p.url, target: "_blank", rel: "noopener" };
           {link && <span class="sr-only"> (opens in a new tab)</span>}
         </a>
       ) : (
-        <div class="placeholder">Screenshot: component library docs</div>
+        <div class="placeholder">Screenshot: {p.alt}</div>
       )}
       {full && <div class="scrim" aria-hidden="true" />}
       {full && (
@@ -30,7 +30,7 @@ const link = p.url && { href: p.url, target: "_blank", rel: "noopener" };
     </div>
     <div class="meta reveal">
       <p>{p.employer}</p>
-      {p.url && <WorkArrow href={p.url} label={p.title} extra />}
+      {p.url && <WorkArrow href={p.url} />}
     </div>
   </div>
   {!full && (
@@ -101,6 +101,9 @@ const link = p.url && { href: p.url, target: "_blank", rel: "noopener" };
     .full .overlay { display: flex; order: 3; flex-direction: column; gap: 1rem; margin-top: 1rem; }
   }
   @media (min-width: 48rem) {
+    /* Slide the screenshot up so its own button clears the text, and fade out where it ends. */
+    .full .frame { background: #1f1c26; }
+    .full .shot { translate: 0 -20%; mask-image: linear-gradient(to top, transparent, #000 25%); }
     .full .scrim {
       display: block;
       position: absolute;
@@ -125,6 +128,7 @@ const link = p.url && { href: p.url, target: "_blank", rel: "noopener" };
   }
 
   @media (min-width: 64rem) {
+    .full .shot { translate: 0 -12%; }
     .split-row {
       display: grid;
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);

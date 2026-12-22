@@ -77,18 +77,6 @@
       .stagger > :nth-child(3) { --col: 2; }
       .stagger > :nth-child(4) { --col: 3; }
     }
-    /* On wide screens .meta is display: contents, so its pieces move instead. */
-    @media (min-width: 64rem) {
-      .index .meta > span {
-        --start: calc((3 + var(--step) * 4.5) * var(--u));
-        display: block;
-        animation: rise 1ms cubic-bezier(0.35, 0.3, 0.35, 1) both;
-        animation-timeline: --row;
-        animation-range: cover var(--start) cover calc(var(--start) + 22 * var(--u));
-      }
-      .index .meta > .sep { display: none; }
-    }
-
     /* Page intros sink back as you leave them; the hero code drifts slower than the page. */
     @media (min-height: 40rem) {
       .settle {

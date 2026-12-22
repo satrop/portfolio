@@ -1,27 +1,34 @@
 ---
 import Base from "../layouts/Base.astro";
-import { lorem } from "../data/site";
-const timeline = [
-  { yrs: "2025 to now", role: "Lorem ipsum developer", org: "Astriata" },
-  { yrs: "20XX to 20XX", role: "Dolor sit amet developer", org: "Interactive Strategies" },
-  { yrs: "20XX to 20XX", role: "Consectetur developer", org: "Ingeniux" },
-  { yrs: "20XX to 20XX", role: "Adipiscing designer", org: "Lorem ipsum" },
-  { yrs: "20XX", role: "Art school", org: "Elit college" },
+const short = [
+  "I grew up in Bridgwater, a small town in England. It's missing an \"e\" because the Vikings stole it. Really. I spent years in graphic design and studying fine art (yes, even tapestry) before I found front-end development.",
+  "I also ran a team of 13 at one of the busiest high-end pubs in London. I was head chef too, and I grilled every steak. It was good training for launch days.",
+  "In the US, California was a bit too sunny, but the Pacific Northwest was just right. I live here with my wife, Jess, our kids, and a house full of pets. I've been building websites for more than 20 years, many of them for health groups, associations and research centers.",
 ];
-const off = ["Lorem ipsum", "Dolor sit amet", "Consectetur"];
+const timeline = [
+  { yrs: "2025 to now", role: "Senior Front-End Developer", org: "Astriata" },
+  { yrs: "2023 to 2025", role: "Front-End Web Developer", org: "Interactive Strategies" },
+  { yrs: "2016 to 2023", role: "Web Development Engineer", org: "Ingeniux" },
+  { yrs: "2013 to 2016", role: "Web Designer & Front-End Developer", org: "Coffey Communications" },
+  { yrs: "2012", role: "Front-End Developer", org: "First Call Group" },
+  { yrs: "1998 to 2001", role: "Art school", org: "Swindon College of Art & Design" },
+];
+const off = [
+  { title: "Chickens", text: "I have seven of them, and I love looking after them." },
+  { title: "Home automation", text: "My house checks itself at night. If a door is unlocked, the garage is open or a light is on, it sorts it out." },
+  { title: "3D printing", text: "I print useful things for the house. My favorite is a ramp for the robot mop, which can finally reach its own charging dock." },
+];
 ---
 <Base title="About">
   <section class="wrap intro settle">
     <h1>About</h1>
-    <p class="lead">{lorem.l1} {lorem.short}</p>
+    <p class="lead">My mum is an artist and my dad is an engineer. Front-end development lets me be a bit of both.</p>
   </section>
 
   <section class="wrap split short" aria-labelledby="short-h">
     <h2 id="short-h" class="reveal">The short version</h2>
     <div class="prose">
-      <p class="reveal">{lorem.l1} {lorem.l2}</p>
-      <p class="reveal">{lorem.l3} {lorem.l1}</p>
-      <p class="reveal">{lorem.l2} {lorem.short}</p>
+      {short.map((text) => <p class="reveal">{text}</p>)}
     </div>
   </section>
 
@@ -45,8 +52,8 @@ const off = ["Lorem ipsum", "Dolor sit amet", "Consectetur"];
     <div class="off stagger">
       {off.map((t) => (
         <div class="parts">
-          <h3>{t}</h3>
-          <p>{lorem.l2}</p>
+          <h3>{t.title}</h3>
+          <p>{t.text}</p>
         </div>
       ))}
     </div>
